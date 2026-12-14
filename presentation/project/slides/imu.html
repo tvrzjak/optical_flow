@@ -1,0 +1,61 @@
+<section id="imu">
+<p class="eyebrow">Kinematika podvozku</p>
+<h2>Ze senzoru do středu podvozku</h2>
+<div class="row" style="gap:80px;align-items:flex-start">
+<div class="fade" style="--i:0;position:relative;width:700px;height:620px">
+<svg aria-label="AGV shora: senzor mimo střed otáčení naměří součet rychlosti jízdy v a rotační složky omega krát r" width="700" height="620" viewBox="0 0 700 620" style="position:absolute;left:0;top:0;width:700px;height:620px">
+<defs>
+<marker id="im-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231C1A"/></marker>
+<marker id="im-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#3E93B8"/></marker>
+<marker id="im-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#D52E20"/></marker>
+</defs>
+<rect x="110" y="170" width="30" height="90" rx="6" fill="#231C1A"/>
+<rect x="540" y="170" width="30" height="90" rx="6" fill="#231C1A"/>
+<rect x="110" y="390" width="30" height="90" rx="6" fill="#231C1A"/>
+<rect x="540" y="390" width="30" height="90" rx="6" fill="#231C1A"/>
+<rect x="140" y="110" width="400" height="430" rx="28" fill="#FFFFFF" stroke="#231C1A" stroke-width="3"/>
+<path d="M310 136 L340 116 L370 136 Z" fill="#C9C0BC"/>
+<line x1="340" y1="320" x2="460" y2="440" stroke="#6A6159" stroke-width="3" stroke-dasharray="8 7"/>
+<path d="M410 320 A70 70 0 0 0 340 250" fill="none" stroke="#3E93B8" stroke-width="5" marker-end="url(#im-b)"/>
+<circle cx="340" cy="320" r="9" fill="#231C1A"/>
+<line x1="460" y1="300" x2="530" y2="230" stroke="#C9C0BC" stroke-width="2" stroke-dasharray="6 6"/>
+<line x1="530" y1="370" x2="530" y2="230" stroke="#C9C0BC" stroke-width="2" stroke-dasharray="6 6"/>
+<line x1="460" y1="440" x2="460" y2="306" stroke="#231C1A" stroke-width="5" marker-end="url(#im-k)"/>
+<line x1="460" y1="440" x2="526" y2="374" stroke="#3E93B8" stroke-width="5" marker-end="url(#im-b)"/>
+<line x1="460" y1="440" x2="526" y2="242" stroke="#D52E20" stroke-width="7" marker-end="url(#im-r)"/>
+<rect x="444" y="424" width="32" height="32" rx="6" fill="#D52E20"/>
+</svg>
+<p style="position:absolute;left:180px;top:336px;width:200px;font-size:24px;color:#231C1A">střed otáčení</p>
+<p style="position:absolute;left:400px;top:470px;width:200px;font-size:24px;color:#D52E20;font-weight:700">senzor</p>
+<p style="position:absolute;left:372px;top:384px;width:40px;font-size:28px;color:#6A6159;font-weight:700">r</p>
+<p style="position:absolute;left:400px;top:228px;width:40px;font-size:30px;color:#3E93B8;font-weight:700">ω</p>
+<p style="position:absolute;left:424px;top:330px;width:40px;font-size:28px;color:#231C1A;font-weight:700">v</p>
+<p style="position:absolute;left:548px;top:350px;width:120px;font-size:28px;color:#3E93B8;font-weight:700">ω × r</p>
+<p style="position:absolute;left:548px;top:206px;width:120px;font-size:28px;color:#D52E20;font-weight:700">v_s</p>
+<p style="position:absolute;left:250px;top:60px;width:180px;font-size:24px;color:#6A6159;text-align:center">směr jízdy</p>
+</div>
+<div style="width:884px;display:flex;flex-direction:column;gap:32px">
+<div class="rise" style="--i:1">
+<p style="font-size:24px;font-weight:800;color:#D52E20;margin-bottom:8px">1 · TRANSFORMACE DO STŘEDU</p>
+<p class="eq" style="font-size:30px;font-weight:600">v_b = R(ψs)·v_s − ω × r</p>
+<p class="muted">vbx = v′x + ω·ry,  vby = v′y − ω·rx  (ψs = natočení montáže)</p>
+</div>
+<div class="rise" style="--i:2">
+<p style="font-size:24px;font-weight:800;color:#D52E20;margin-bottom:8px">2 · ODOMETRIE</p>
+<p class="eq" style="font-size:30px;font-weight:600">θₖ₊₁ = θₖ + ωₖΔt,  pₖ₊₁ = pₖ + R(θₖ)·v_b·Δt</p>
+</div>
+<div class="rise" style="--i:3">
+<p style="font-size:24px;font-weight:800;color:#D52E20;margin-bottom:8px">3 · ŠÍŘENÍ CHYB</p>
+<p class="muted">Bias gyra b_g: δθ = b_g·t, příčná chyba ≈ ½·v·b_g·t². Chyba měřítka s: podélná chyba s·d.</p>
+<p style="margin-top:8px">b_g = 0,01 °/s, v = 1 m/s, 60 s → δθ = 0,6°, <b class="red-t">≈ 0,31 m</b> příčně</p>
+</div>
+</div>
+</div>
+<div class="foot"><p>Senzor B má IMU uvnitř; senzor A se kombinuje s IMU stanicí</p><p class="pg"></p></div>
+<aside>Kinematika: jak z měření senzoru dostat rychlost středu podvozku.
+Obrázek: AGV shora, senzor (červený) je mimo střed otáčení, vektor r. Když vozidlo jede rychlostí v a zároveň se otáčí ω, senzor naměří v_s = v + ω × r (červená šipka = součet černé v a modré rotační složky). Příklad: otáčení na místě – střed stojí, ale senzor ve vzdálenosti 0,5 m při ω = 0,5 rad/s naměří 0,25 m/s.
+1) Transformace: měření otočíme o natočení montáže ψs do os vozidla a odečteme rotační složku: vbx = v′x + ω·ry, vby = v′y − ω·rx (ve 2D je ω × r = (−ω·ry, ω·rx)). Potřebujeme ω z gyra a přesně změřené r a ψs – chyba v r se projeví při otáčení, chyba v ψs jako přelévání mezi vx a vy.
+2) Odometrie: natočení θ integrací ω, poloha integrací rychlosti otočené do souřadnic haly R(θ). Bez gyra by senzor nevěděl, kam vozidlo míří.
+3) Šíření chyb: bias gyra b_g dá lineárně rostoucí chybu natočení δθ = b_g·t. Ta otáčí rychlost do špatného směru, příčná chyba roste kvadraticky ≈ ½·v·b_g·t². Příklad: b_g = 0,01 °/s (dobrý MEMS po kalibraci), 1 m/s, 60 s: δθ = 0,6°, příčně ≈ 0,31 m. Chyba měřítka s dává podélnou chybu úměrnou dráze.
+Pro bezpečnostní funkci nás ale zajímá hlavně okamžitá rychlost, ne poloha – tam se bias gyra projeví jen přes ω × r.</aside>
+</section>

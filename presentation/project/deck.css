@@ -1,0 +1,76 @@
+:root {
+  --brand-600: #D52E20;
+  --brand-700: #A8210F;
+  --brand-100: #FBE0DB;
+  --ink-900: #231C1A;
+  --ink-600: #6A6159;
+  --ink-300: #C9C0BC;
+  --surface-000: #FFFFFF;
+  --surface-100: #F7F2EF;
+  --line-200: #ECE4E0;
+  --signal-amber: #F6A22B;
+  --signal-blue: #3E93B8;
+  --on-brand: #FFFFFF;
+}
+
+body { font-family: 'Sora', Arial, sans-serif; color: #231C1A; }
+
+section {
+  box-sizing: border-box;
+  padding: 128px 128px 160px;
+  background: #F7F2EF;
+  display: flex;
+  flex-direction: column;
+  counter-increment: page;
+}
+section.dark { background: #231C1A; color: #F7F2EF; }
+section.red { background: #D52E20; color: #FFFFFF; }
+
+.eyebrow { font-size: 24px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #D52E20; margin: 0 0 20px; }
+h1 { font-size: 112px; font-weight: 800; line-height: 1.02; letter-spacing: -2px; margin: 0; }
+h2 { font-size: 64px; font-weight: 700; line-height: 1.1; letter-spacing: -1px; margin: 0 0 56px; }
+h3 { font-size: 36px; font-weight: 700; line-height: 1.2; margin: 0 0 16px; }
+p { font-size: 28px; line-height: 1.45; margin: 0; }
+.lead { font-size: 34px; line-height: 1.4; color: #6A6159; }
+.muted { color: #6A6159; }
+.small { font-size: 24px; line-height: 1.4; color: #6A6159; }
+.red-t { color: #D52E20; }
+.blue-t { color: #3E93B8; }
+
+/* footer */
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; justify-content: space-between; }
+.foot p { font-size: 24px; color: #6A6159; }
+section.dark .foot p { color: #C9C0BC; }
+.pg::after { content: counter(page); }
+
+/* cards */
+.row { display: flex; gap: 32px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; }
+.card { background: #FFFFFF; border: 1px solid #ECE4E0; border-radius: 20px; padding: 40px; box-shadow: 0 2px 6px rgba(35,28,26,0.06); box-sizing: border-box; }
+.card .num { font-size: 24px; font-weight: 800; color: #D52E20; margin: 0 0 12px; }
+.card .body { font-size: 26px; line-height: 1.45; color: #6A6159; }
+.card .eq { font-size: 28px; font-weight: 600; line-height: 1.4; color: #231C1A; margin: 4px 0 12px; }
+.tag { font-size: 24px; font-weight: 700; color: #FFFFFF; background: #D52E20; border-radius: 999px; padding: 6px 20px; }
+
+/* equations outside cards */
+.eqx { font-size: 30px; font-weight: 600; line-height: 1.4; color: #231C1A; }
+.lab { font-size: 24px; font-weight: 800; color: #D52E20; letter-spacing: 1px; margin: 0 0 6px; }
+.fig-l { font-size: 24px; color: #6A6159; }
+
+/* formula */
+.formula { font-size: 56px; font-weight: 700; letter-spacing: -1px; }
+
+/* tables */
+table { font-size: 26px; color: #231C1A; width: 100%; }
+tr.head { background: #231C1A; color: #F7F2EF; }
+tr.band { background: #FFFFFF; }
+
+/* placeholder */
+.ph { border: 3px dashed #C9C0BC; border-radius: 20px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+.ph p { font-size: 30px; color: #6A6159; text-align: center; }
+
+/* motion */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.rise { animation: rise 600ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+.fade { animation: fadein 700ms ease both; animation-delay: calc(var(--i, 0) * 150ms); }

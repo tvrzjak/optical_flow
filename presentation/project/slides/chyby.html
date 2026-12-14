@@ -1,0 +1,32 @@
+<section id="chyby">
+<p class="eyebrow">Rozpočet chyb</p>
+<h2>Co určuje přesnost měřítka</h2>
+<div class="row" style="gap:56px;align-items:flex-start">
+<div style="width:1000px;display:flex;flex-direction:column;gap:32px">
+<p class="eq rise" style="--i:0;font-size:34px;font-weight:600">σv / v = √( (σh / h)² + (σω / ω)² )<br>δv(náklon) = h · ω⊥</p>
+<table class="rise" style="--i:1;font-size:26px">
+<tr class="head"><th style="width:40%">Zdroj</th><th style="width:30%">A · h ≈ 12 cm</th><th style="width:30%">B · h ≈ 10 mm</th></tr>
+<tr class="band"><td>δh = 1 mm</td><td>0,8 %</td><td>10 %</td></tr>
+<tr><td>Šum výšky (ToF, test)</td><td>±1 cm ≈ 8 % → zámek</td><td>—</td></tr>
+<tr class="band"><td>Náklon 1 °/s</td><td>2,1 mm/s</td><td>0,17 mm/s</td></tr>
+<tr><td>Okolní světlo</td><td>závisí</td><td>vlastní laser</td></tr>
+<tr class="band"><td>Udávaná chyba</td><td>[ZJISTIT]</td><td>3–5 %</td></tr>
+</table>
+</div>
+<div class="rise" style="--i:2;width:608px;display:flex;flex-direction:column;gap:20px">
+<div class="card" style="padding:12px">
+<img src="../../../docs/3.png" alt="Kalibrační nástroj senzoru A: rychlé změny výšky způsobí falešné špičky rychlosti a pokles kvality flow" style="width:582px;height:345px;object-fit:contain;border-radius:10px">
+</div>
+<p class="small">Senzor A, rychlé Tz: divergentní pole snižuje kvalitu, falešné špičky v rychlosti.</p>
+</div>
+</div>
+<div class="foot"><p>Hodnoty z pinhole modelu; B: δh je dominantní člen → tuhá montáž, kalibrace k na podlahu</p><p class="pg"></p></div>
+<aside>Rozpočet chyb měřítka. Z v = h·ω: relativní chyba rychlosti kombinuje relativní chybu výšky a relativní chybu úhlové rychlosti (nezávislé zdroje se sčítají kvadraticky). Druhý řádek: aditivní chyba od náklonu h·ω⊥ (předchozí slide).
+Tabulka porovnává obě varianty:
+– δh = 1 mm: u A ve 12 cm 0,8 %, u B v 10 mm 10 %. To je hlavní slabina nízkého senzoru – tolerance montáže a pružení podvozku se přímo promítá do měřítka. Proto u B tuhá montáž a kalibrace k na konkrétní podlahu a výšku.
+– Šum výšky: u A měříme výšku ToF dálkoměrem, na stole šumí ±1 cm, tedy asi 8 %. Bez filtrace by stejně šuměla rychlost. Řešíme zámkem výšky (výška se přepne až při potvrzené trvalé změně). B dálkoměr nemá, tento člen odpadá.
+– Náklon 1 °/s: 2,1 vs. 0,17 mm/s.
+– Okolní světlo: A nemá osvětlení, pod podvozkem je stín → nižší SNR a kvalita. B má vlastní laser.
+– Udávaná chyba: SparkFun uvádí 3–5 % pro B (hlavně chyba měřítka před kalibrací na povrch). Pro A výrobce přesnost rychlosti neuvádí – zjistit.
+Obrázek vpravo: senzor A při rychlých změnách výšky (zvedání a pokládání). Vidíme falešné špičky rychlosti, i když se senzor vodorovně nepohybuje – divergentní pole z modelu – a pokles kvality k prahu. Gating podle kvality a Hampel filtr tyto špičky zachytí.</aside>
+</section>

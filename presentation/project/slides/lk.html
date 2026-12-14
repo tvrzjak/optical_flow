@@ -1,0 +1,52 @@
+<section id="lk">
+<p class="eyebrow">Odhad posunu · metoda 2</p>
+<h2>Gradientní metoda: subpixel přímo z derivací</h2>
+<div class="row" style="gap:64px;align-items:flex-start">
+<div class="fade" style="--i:0;position:relative;width:800px;height:560px">
+<svg aria-label="Jasový profil podél x ve dvou časech, druhý posunutý o 0,4 pixelu; v bodě x0 je svislý rozdíl It a sklon tečny Ix, jejich podíl dává posun" width="800" height="560" viewBox="0 0 800 560" style="position:absolute;left:0;top:0;width:800px;height:560px">
+<rect x="0" y="0" width="800" height="560" rx="20" fill="#FFFFFF" stroke="#ECE4E0" stroke-width="2"/>
+<g stroke="#ECE4E0" stroke-width="2"><line x1="100" y1="40" x2="100" y2="460"/><line x1="200" y1="40" x2="200" y2="460"/><line x1="300" y1="40" x2="300" y2="460"/><line x1="400" y1="40" x2="400" y2="460"/><line x1="500" y1="40" x2="500" y2="460"/><line x1="600" y1="40" x2="600" y2="460"/><line x1="700" y1="40" x2="700" y2="460"/></g>
+<line x1="40" y1="460" x2="760" y2="460" stroke="#231C1A" stroke-width="2"/>
+<line x1="40" y1="460" x2="40" y2="40" stroke="#231C1A" stroke-width="2"/>
+<path d="M40 380 L160 380 C 240 380, 360 120, 440 120 L760 120" fill="none" stroke="#231C1A" stroke-width="5"/>
+<path d="M40 380 L200 380 C 280 380, 400 120, 480 120 L760 120" fill="none" stroke="#D52E20" stroke-width="5"/>
+<line x1="210" y1="367" x2="390" y2="133" stroke="#231C1A" stroke-width="2" stroke-dasharray="8 6"/>
+<line x1="300" y1="250" x2="300" y2="301" stroke="#3E93B8" stroke-width="6"/>
+<line x1="300" y1="250" x2="340" y2="250" stroke="#D52E20" stroke-width="6"/>
+<circle cx="300" cy="250" r="7" fill="#231C1A"/>
+</svg>
+<p class="fig-l" style="position:absolute;left:150px;top:190px;width:140px;color:#231C1A;font-weight:700">Iₜ(x)</p>
+<p class="fig-l" style="position:absolute;left:370px;top:320px;width:160px;color:#D52E20;font-weight:700">Iₜ₊₁(x)</p>
+<p class="fig-l" style="position:absolute;left:220px;top:262px;width:70px;color:#3E93B8;font-weight:700;text-align:right">It</p>
+<p class="fig-l" style="position:absolute;left:346px;top:220px;width:200px;color:#D52E20;font-weight:700">d = 0,4 px</p>
+<p class="fig-l" style="position:absolute;left:396px;top:150px;width:160px">sklon Ix</p>
+<p class="fig-l" style="position:absolute;left:250px;top:470px;width:120px;text-align:center">x₀</p>
+<p class="fig-l" style="position:absolute;left:440px;top:504px;width:340px;text-align:right">pixely (mřížka 1 px) →</p>
+<p class="fig-l" style="position:absolute;left:52px;top:44px;width:100px">jas</p>
+</div>
+<div style="width:800px;display:flex;flex-direction:column;gap:26px">
+<div class="rise" style="--i:1">
+<p class="lab">1 · ZACHOVÁNÍ JASU</p>
+<p class="eqx">I(x, t) = I(x + d, t + Δt)</p>
+</div>
+<div class="rise" style="--i:2">
+<p class="lab">2 · LINEARIZACE (1D)</p>
+<p class="eqx">Ix·d + It ≈ 0  ⇒  <span class="red-t">d = −It / Ix</span></p>
+<p class="small">Poměr svislého rozdílu a sklonu — spojité číslo, žádná mřížka posunů.</p>
+</div>
+<div class="rise" style="--i:3">
+<p class="lab">3 · 2D, NEJMENŠÍ ČTVERCE V OKNĚ W</p>
+<p class="eqx">G·[u v]ᵀ = −Σ [Ix·It, Iy·It]ᵀ</p>
+<p class="eqx">G = Σ [Ix², IxIy ; IxIy, Iy²]</p>
+<p class="small">λmin(G) ≈ 0 → apertura / bez textury → přirozená míra kvality.</p>
+</div>
+<p class="small rise" style="--i:4">Platí pro |d| ≲ 1 px (linearizace) → hrubý odhad korelací nebo pyramidou, zpřesnění iteracemi LK.</p>
+</div>
+</div>
+<div class="foot"><p>Lucas–Kanade (1981); algoritmus v PMW3901 ani PAA5160E1 výrobce nepublikuje</p><p class="pg"></p></div>
+<aside>Metoda 2 – gradientní (diferenciální) metoda, Lucas–Kanade 1981. Jiný přístup: místo prohledávání posunů ho vypočteme přímo z derivací jasu, takže subpixel je přirozený – výsledek je spojité číslo.
+Předpoklad zachování jasu: bod podlahy má v obou snímcích stejný jas, jen je posunutý o d: I(x, t) = I(x + d, t + Δt). Taylorův rozvoj prvního řádu dá Ix·d + It ≈ 0, kde Ix je prostorová derivace (sklon jasového profilu) a It časová derivace (rozdíl snímků v témže pixelu).
+Obrázek (1D): černá křivka je jasový profil ve snímku t, červená ve snímku t+1, posunutá o 0,4 px (svislá mřížka = pixely). V bodě x₀ je svislý rozdíl mezi křivkami It (modře) a sklon tečny Ix (čárkovaně). Na lineárním úseku profilu platí posun = svislý rozdíl / sklon, tedy d = −It/Ix = 0,4 px – bez jakékoli mřížky posunů.
+Ve 2D je v jednom pixelu jedna rovnice pro dvě neznámé (u, v) – problém apertury: z hrany lze určit jen pohyb kolmo k ní. Proto předpokládáme stejný posun v okně W a řešíme nejmenší čtverce: G·[u v]ᵀ = −Σ[Ix·It, Iy·It]ᵀ, kde G = Σ[Ix², IxIy; IxIy, Iy²] je strukturní tenzor. Jeho vlastní čísla říkají, jak dobře je úloha podmíněná: obě velká = textura ve všech směrech, dobře; jedno malé = hrana, apertura; obě malá = homogenní plocha, nelze. λmin(G) je tedy přirozená míra kvality – obdoba flow_quality z čipu.
+Omezení: linearizace platí jen pro malé posuny (zhruba do 1 px podle hladkosti obrazu). Pro větší posuny se kombinuje s hrubým odhadem (korelace nebo obrazová pyramida) a LK se iteruje. V praxi: SAD najde celé pixely, LK nebo parabola zpřesní.</aside>
+</section>

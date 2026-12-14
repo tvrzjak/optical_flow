@@ -1,0 +1,62 @@
+{
+  "v": 5,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-03T10:00:00Z"
+  },
+  "lists": "css",
+  "format": {
+    "v": 1,
+    "shared": [
+      "project/deck.css"
+    ]
+  },
+  "title": "Optical flow odometrie pro AGV",
+  "cover": "cover",
+  "order": [
+    "cover",
+    "motivace",
+    "princip",
+    "model",
+    "sad",
+    "subpixel",
+    "lk",
+    "geometrie",
+    "naklon",
+    "chyby",
+    "sestava",
+    "senzory",
+    "test",
+    "filtrace",
+    "imu",
+    "fuze",
+    "verdikt",
+    "plan",
+    "vysledky",
+    "zaver"
+  ],
+  "sections": {
+    "s1": {
+      "description": "Motivace a model: pohybové pole, odhad posunu, měřítko a rozpočet chyb.",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "Testovací sestava, senzory A a B, první data a filtrační řetězec.",
+      "start": "sestava"
+    },
+    "s3": {
+      "description": "Kinematika podvozku, fúze s IMU a srovnání A × B.",
+      "start": "imu"
+    },
+    "s4": {
+      "description": "Metodika měření proti enkodérům, výsledky a závěr.",
+      "start": "plan"
+    }
+  },
+  "faces": {
+    "sora": {
+      "family": "Sora",
+      "href": "https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap"
+    }
+  }
+}

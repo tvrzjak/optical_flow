@@ -1,0 +1,38 @@
+<section id="motivace">
+<p class="eyebrow">Motivace</p>
+<h2>Rychlost podvozku nezávislá na kolech</h2>
+<div class="grid3">
+<div class="card rise" style="--i:0">
+<p class="num">PROBLÉM</p>
+<h3>Enkodéry ≠ pohyb vůči podlaze</h3>
+<p class="body">Měří otáčky kol: prokluz při akceleraci a brzdění, změna efektivního poloměru se zatížením, u mecanum/omni vy jen z kinematiky válečků.</p>
+</div>
+<div class="card rise" style="--i:1">
+<p class="num">BEZPEČNOST</p>
+<h3>Diverzitní kanál</h3>
+<p class="body">Nezávislý odhad v pro přepínání ochranných polí podle rychlosti — bez společných příčin poruch s pohonem a jeho měřením.</p>
+</div>
+<div class="card rise" style="--i:2">
+<p class="num">CÍL</p>
+<h3>vx, vy, ω ve středu podvozku</h3>
+<p class="body">100 Hz, s příznakem platnosti; vyhodnocení proti enkodérům: RMS, chyba měřítka, latence, dostupnost.</p>
+</div>
+</div>
+<div class="row rise" style="--i:4;margin-top:48px;gap:32px">
+<div style="width:816px;border-top:3px solid #231C1A;padding-top:20px">
+<p><b>A</b> · PMW3901 + laserový ToF, h ≈ [__] cm, s externí IMU stanicí</p>
+</div>
+<div style="width:816px;border-top:3px solid #D52E20;padding-top:20px">
+<p><b class="red-t">B</b> · PAA5160E1 + LSM6DSO (SparkFun OTOS), h = 10–27 mm</p>
+</div>
+</div>
+<div class="foot"><p>Dvě testované varianty optické odometrie</p><p class="pg"></p></div>
+<aside>Proč to děláme. Enkodéry měří otáčení kol, ne pohyb vozidla vůči podlaze. Rozdíl vzniká hlavně:
+(1) prokluzem při akceleraci, brzdění a na kluzké podlaze,
+(2) změnou efektivního poloměru kola se zatížením a opotřebením – to je čistě chyba měřítka,
+(3) u mecanum/omni kol, kde boční rychlost vy počítáme z kinematiky válečků, které při bočním pohybu systematicky prokluzují.
+Optický senzor měří pohyb vůči podlaze přímo, takže tyto chyby nemá. Má ale jiné (textura, výška, náklon) – o nich dál.
+Bezpečnostní pohled: pro přepínání ochranných polí podle rychlosti potřebujeme rychlost s diagnostikou. Druhý, fyzikálně nezávislý kanál (jiný princip, jiná elektronika) snižuje riziko poruch se společnou příčinou – porucha enkodéru nebo pohonu se do optiky nepřenese. Do výpočtu PL bych tady nezacházel, stačí princip diverzity.
+Cíl: vx, vy a ω vztažené ke středu podvozku, 100 Hz, s příznakem platnosti (kdy měření nevěřit – nízká kvalita, skok výšky). Vyhodnocení proti enkodérům: RMS chyby, chyba měřítka (regrese), latence a dostupnost.
+Dole dvě varianty – A vysoko s dálkoměrem, B nízko s IMU. Podrobnosti na slidu se sestavou.</aside>
+</section>

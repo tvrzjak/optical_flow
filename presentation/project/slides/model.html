@@ -1,0 +1,62 @@
+<section id="model">
+<p class="eyebrow">Model</p>
+<h2>Pohybové pole kamery nad rovinou</h2>
+<div class="card rise" style="--i:0;padding:24px 36px">
+<p class="num">OBRAZOVÁ RYCHLOST BODU (x, y) · LONGUET-HIGGINS &amp; PRAZDNY (1980), Z = h</p>
+<p class="eq">u = (−f·Tx + x·Tz) / Z + (x·y / f)·ωx − (f + x² / f)·ωy + y·ωz</p>
+<p class="eq" style="margin-bottom:0">v = (−f·Ty + y·Tz) / Z + (f + y² / f)·ωx − (x·y / f)·ωy − x·ωz</p>
+</div>
+<div class="grid3" style="margin-top:24px">
+<div class="card rise" style="--i:1;padding:24px 36px">
+<svg aria-label="Homogenní pole: všechny vektory stejné, směr doleva" width="461" height="150" viewBox="0 0 461 150">
+<defs><marker id="mf1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#D52E20"/></marker></defs>
+<rect x="0" y="0" width="461" height="150" rx="12" fill="#F7F2EF"/>
+<g stroke="#D52E20" stroke-width="3" marker-end="url(#mf1)">
+<line x1="102" y1="30" x2="58" y2="30"/><line x1="177" y1="30" x2="133" y2="30"/><line x1="252" y1="30" x2="208" y2="30"/><line x1="327" y1="30" x2="283" y2="30"/><line x1="402" y1="30" x2="358" y2="30"/>
+<line x1="102" y1="75" x2="58" y2="75"/><line x1="177" y1="75" x2="133" y2="75"/><line x1="252" y1="75" x2="208" y2="75"/><line x1="327" y1="75" x2="283" y2="75"/><line x1="402" y1="75" x2="358" y2="75"/>
+<line x1="102" y1="120" x2="58" y2="120"/><line x1="177" y1="120" x2="133" y2="120"/><line x1="252" y1="120" x2="208" y2="120"/><line x1="327" y1="120" x2="283" y2="120"/><line x1="402" y1="120" x2="358" y2="120"/>
+</g>
+</svg>
+<p class="num" style="margin-top:16px">TRANSLACE (+ NÁKLON)</p>
+<p class="eq">ū/f = −Tx/h − ωy</p>
+<p class="body">Homogenní pole = měřená veličina. Náklon dává totéž pole.</p>
+</div>
+<div class="card rise" style="--i:2;padding:24px 36px">
+<svg aria-label="Rotační pole kolem středu: tečné vektory, rostou se vzdáleností" width="461" height="150" viewBox="0 0 461 150">
+<defs><marker id="mf2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#3E93B8"/></marker></defs>
+<rect x="0" y="0" width="461" height="150" rx="12" fill="#F7F2EF"/>
+<circle cx="230" cy="75" r="5" fill="#231C1A"/>
+<g stroke="#3E93B8" stroke-width="3" marker-end="url(#mf2)">
+<line x1="280" y1="90" x2="280" y2="60"/><line x1="275.5" y1="50.5" x2="254.5" y2="29.5"/><line x1="245" y1="25" x2="215" y2="25"/><line x1="205.5" y1="29.5" x2="184.5" y2="50.5"/>
+<line x1="180" y1="60" x2="180" y2="90"/><line x1="184.5" y1="99.5" x2="205.5" y2="120.5"/><line x1="215" y1="125" x2="245" y2="125"/><line x1="254.5" y1="120.5" x2="275.5" y2="99.5"/>
+<line x1="130" y1="45" x2="130" y2="105"/><line x1="330" y1="105" x2="330" y2="45"/>
+</g>
+</svg>
+<p class="num" style="margin-top:16px">ROTACE ωz</p>
+<p class="eq">(y·ωz, −x·ωz) → průměr 0</p>
+<p class="body">Rotaci kolem vlastní osy senzor nevidí; podvozek ji vnese přes ω × r.</p>
+</div>
+<div class="card rise" style="--i:3;padding:24px 36px">
+<svg aria-label="Divergentní pole: radiální vektory ze středu, rostou se vzdáleností" width="461" height="150" viewBox="0 0 461 150">
+<defs><marker id="mf3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231C1A"/></marker></defs>
+<rect x="0" y="0" width="461" height="150" rx="12" fill="#F7F2EF"/>
+<circle cx="230" cy="75" r="5" fill="#231C1A"/>
+<g stroke="#231C1A" stroke-width="3" marker-end="url(#mf3)">
+<line x1="265" y1="75" x2="295" y2="75"/><line x1="254.5" y1="50.5" x2="275.5" y2="29.5"/><line x1="230" y1="40" x2="230" y2="10"/><line x1="205.5" y1="50.5" x2="184.5" y2="29.5"/>
+<line x1="195" y1="75" x2="165" y2="75"/><line x1="205.5" y1="99.5" x2="184.5" y2="120.5"/><line x1="230" y1="110" x2="230" y2="140"/><line x1="254.5" y1="99.5" x2="275.5" y2="120.5"/>
+<line x1="150" y1="75" x2="90" y2="75"/><line x1="310" y1="75" x2="370" y2="75"/>
+</g>
+</svg>
+<p class="num" style="margin-top:16px">ZMĚNA VÝŠKY Tz</p>
+<p class="eq">(x, y)·Tz/h → průměr 0</p>
+<p class="body">Nemění střední posun, ale zhoršuje shodu snímků (práh, pérování).</p>
+</div>
+</div>
+<div class="foot"><p>Průměr přes symetrické okno x̄ = ȳ = 0; f = ohnisko [px]</p><p class="pg"></p></div>
+<aside>Formální model, ze kterého vychází všechny další vztahy. Rovnice nahoře jsou standardní pohybové pole perspektivní kamery (Longuet-Higgins a Prazdny, 1980): obrazová rychlost (u, v) bodu na souřadnicích (x, y) v obraze při translační rychlosti kamery T = (Tx, Ty, Tz), úhlové rychlosti ω = (ωx, ωy, ωz), ohnisku f v pixelech a hloubce bodu Z. Pro kameru kolmo k podlaze je Z = h všude (rovina), což úlohu výrazně zjednoduší.
+Pole se rozpadne na tři složky (obrázky dole):
+1) Translace v rovině podlahy (Tx, Ty): člen −f·T/h je stejný pro všechny pixely – homogenní pole (vlevo). Náklony ωx, ωy přispívají členy ±f·ω (plus malé členy x·y/f a x²/f, při malém zorném poli zanedbatelné) – také homogenní! Náklon a translace tedy dávají v obraze stejné pole a čip je nerozliší. Proto potřebujeme gyroskop – podrobně na slidu Náklon.
+2) Rotace kolem optické osy ωz: pole (y·ωz, −x·ωz), tečné, roste se vzdáleností od středu (uprostřed). Přes symetrické okno má nulový průměr, takže senzor vlastní rotaci ve výstupu nevidí. Když se AGV točí a senzor je mimo střed otáčení, vidí ale translaci ω × r – to řeší kinematika.
+3) Změna výšky Tz: pole (x, y)·Tz/h, radiální, divergentní (vpravo). Také nulový průměr, střední posun nemění. Snímky se ale už neliší jen posunem, takže klesá korelace a kvalita a odhad šumí – vidíme to při přejezdu hrbolu nebo prahu.
+Shrnutí: po zprůměrování zůstane ū/f = −Tx/h − ωy (obdobně pro v). To je jediná rovnice, kterou senzor reálně měří; vše další z ní vychází.</aside>
+</section>

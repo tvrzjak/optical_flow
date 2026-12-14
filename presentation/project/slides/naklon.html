@@ -1,0 +1,61 @@
+<section id="naklon">
+<p class="eyebrow">Náklon</p>
+<h2>Translace a náklon posunou obraz stejně</h2>
+<div class="row" style="gap:64px;align-items:flex-start">
+<div class="fade" style="--i:0;position:relative;width:800px;height:400px">
+<svg aria-label="Posun kamery o T krát delta t: osa kamery se na podlaze posune o stejnou vzdálenost" width="800" height="400" viewBox="0 0 800 400" style="position:absolute;left:0;top:0;width:800px;height:400px">
+<defs><marker id="nk1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231C1A"/></marker></defs>
+<rect x="0" y="0" width="800" height="400" rx="20" fill="#FFFFFF" stroke="#ECE4E0" stroke-width="2"/>
+<rect x="230" y="70" width="60" height="30" rx="6" fill="#C9C0BC"/>
+<line x1="260" y1="100" x2="260" y2="330" stroke="#C9C0BC" stroke-width="3" stroke-dasharray="10 8"/>
+<rect x="430" y="70" width="60" height="30" rx="6" fill="#231C1A"/>
+<line x1="460" y1="100" x2="460" y2="330" stroke="#231C1A" stroke-width="3" stroke-dasharray="10 8"/>
+<line x1="300" y1="44" x2="420" y2="44" stroke="#231C1A" stroke-width="4" marker-end="url(#nk1)"/>
+<line x1="40" y1="330" x2="760" y2="330" stroke="#231C1A" stroke-width="3"/>
+<line x1="260" y1="330" x2="460" y2="330" stroke="#D52E20" stroke-width="8"/>
+<circle cx="260" cy="330" r="8" fill="#C9C0BC"/><circle cx="460" cy="330" r="8" fill="#D52E20"/>
+<line x1="150" y1="100" x2="150" y2="330" stroke="#6A6159" stroke-width="2"/>
+<path d="M144 112 L150 100 L156 112 Z M144 318 L150 330 L156 318 Z" fill="#6A6159"/>
+</svg>
+<p class="fig-l" style="position:absolute;left:300px;top:6px;width:200px;color:#231C1A;font-weight:700">Tx · Δt</p>
+<p class="fig-l" style="position:absolute;left:110px;top:200px;width:36px;color:#231C1A;font-weight:700">h</p>
+<p class="fig-l" style="position:absolute;left:280px;top:340px;width:160px;color:#D52E20;font-weight:700;text-align:center">Tx·Δt</p>
+<p class="fig-l" style="position:absolute;left:560px;top:20px;width:220px;text-align:right">a) translace</p>
+</div>
+<div class="fade" style="--i:2;position:relative;width:800px;height:400px">
+<svg aria-label="Náklon kamery o úhel phi: osa kamery se na podlaze posune o h krát phi" width="800" height="400" viewBox="0 0 800 400" style="position:absolute;left:0;top:0;width:800px;height:400px">
+<rect x="0" y="0" width="800" height="400" rx="20" fill="#FFFFFF" stroke="#ECE4E0" stroke-width="2"/>
+<line x1="260" y1="100" x2="260" y2="330" stroke="#C9C0BC" stroke-width="3" stroke-dasharray="10 8"/>
+<line x1="260" y1="100" x2="460" y2="330" stroke="#231C1A" stroke-width="3" stroke-dasharray="10 8"/>
+<g transform="rotate(-41 260 85)"><rect x="230" y="70" width="60" height="30" rx="6" fill="#231C1A"/></g>
+<path d="M260 180 A80 80 0 0 0 312 160" fill="none" stroke="#3E93B8" stroke-width="4"/>
+<line x1="40" y1="330" x2="760" y2="330" stroke="#231C1A" stroke-width="3"/>
+<line x1="260" y1="330" x2="460" y2="330" stroke="#D52E20" stroke-width="8"/>
+<circle cx="260" cy="330" r="8" fill="#C9C0BC"/><circle cx="460" cy="330" r="8" fill="#D52E20"/>
+</svg>
+<p class="fig-l" style="position:absolute;left:330px;top:176px;width:220px;color:#3E93B8;font-weight:700">φ = ωy · Δt</p>
+<p class="fig-l" style="position:absolute;left:280px;top:340px;width:160px;color:#D52E20;font-weight:700;text-align:center">h·φ</p>
+<p class="fig-l" style="position:absolute;left:560px;top:20px;width:220px;text-align:right">b) náklon</p>
+</div>
+</div>
+<div class="row" style="margin-top:16px;gap:32px;align-items:stretch">
+<div class="card rise" style="--i:3;width:816px;padding:20px 32px">
+<p class="num">KOREKCE GYROSKOPEM</p>
+<p class="eq">v = −h · (ū/f + ωy)</p>
+<p class="body">Obraz a) a b) jsou z jednoho snímku nerozlišitelné; náklon se odečte z gyra (pozor na časovou synchronizaci).</p>
+</div>
+<div class="rise" style="--i:4;width:816px;background:#231C1A;border-radius:20px;padding:20px 36px;box-sizing:border-box">
+<p style="font-size:24px;font-weight:700;letter-spacing:3px;color:#F6A22B;margin-bottom:12px">CHYBA BEZ KOREKCE · 1 °/s</p>
+<p style="color:#F7F2EF">δv = h · ωy = h · 0,0175 rad/s</p>
+<p style="color:#FFFFFF;font-size:36px;font-weight:700;margin-top:8px">A: 2,1 mm/s · B: 0,17 mm/s</p>
+</div>
+</div>
+<div class="foot"><p>Na AGV: houpání při rozjezdu a brzdění, nerovnosti podlahy</p><p class="pg"></p></div>
+<aside>Nejdůležitější nejednoznačnost optical flow.
+a) Kamera se posune o Tx·Δt: její osa protne podlahu o Tx·Δt dál.
+b) Kamera stojí, ale nakloní se o φ = ωy·Δt: osa protne podlahu o h·φ dál.
+Pokud h·φ = Tx·Δt, je obraz v obou případech posunutý stejně – z jednoho snímku nelze rozlišit, zda vozidlo jelo, nebo se naklonilo (odpovídá členu −f·ωy v modelu).
+Proto náklonovou úhlovou rychlost měříme gyroskopem a odečítáme: v = −h·(ū/f + ωy) (znaménko podle konvence os). Důležitá je časová synchronizace flow a gyra – při posunu o pár ms se korekce sama stane chybou. Výhoda, když jsou oba v jednom pouzdře (OTOS) nebo mají společnou časovou základnu.
+Velikost chyby bez korekce: δv = h·ωy. Pro náklon 1 °/s = 0,0175 rad/s: A ve 12 cm → 2,1 mm/s, B v 10 mm → 0,17 mm/s. Chyba roste s výškou, proto je nízký senzor na náklon 12× méně citlivý. U dronu (výška metry) je tahle korekce kritická, proto ji dronové flow moduly dělají vždy.
+Na AGV vzniká náklon houpáním na pérování při rozjezdu a brzdění, na nerovnostech a prazích. Je krátkodobý se střední hodnotou nula – na integrované dráze se z velké části vyruší, ale okamžitá rychlost (důležitá pro bezpečnost) je ovlivněná.</aside>
+</section>

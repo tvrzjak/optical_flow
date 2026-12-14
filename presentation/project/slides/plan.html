@@ -1,0 +1,28 @@
+<section id="plan" style="background:#FFFFFF">
+<p class="eyebrow">Metodika</p>
+<h2>Měření na AGV proti enkodérům</h2>
+<div class="row" style="gap:32px;align-items:stretch">
+<div class="card rise" style="--i:0;width:533px;background:#F7F2EF;padding:32px 36px">
+<p class="num">SESTAVA A ZÁZNAM</p>
+<p class="body">A v h = [__] cm, B v 10–27 mm, IMU stanice na rámu; r a ψs změřit. Záznam přes síťový TAP s HW časem, reference = enkodéry kol (PROFINET).</p>
+</div>
+<div class="card rise" style="--i:1;width:533px;background:#F7F2EF;padding:32px 36px">
+<p class="num">METRIKY</p>
+<p class="body">RMS(v − v_enc) pro vx, vy, ω · měřítko a offset regresí v = s·v_enc + b · latence z max. křížové korelace · dostupnost (podíl q ≥ q_min).</p>
+</div>
+<div class="card rise" style="--i:2;width:533px;background:#F7F2EF;padding:32px 36px">
+<p class="num">POLOHA</p>
+<p class="body">Drift na uzavřené trajektorii (návrat do startu) bez a s IMU; příčná chyba proti odhadu ½·v·b_g·t².</p>
+</div>
+</div>
+<div class="rise" style="--i:4;margin-top:48px">
+<h3>Scénáře</h3>
+<p class="muted">Přímá jízda 0,2 / 0,5 / 1,0 m/s [upravit] · otáčení na místě (test ω × r) · boční pohyb · rozjezd a brzdění (náklon, prokluz) · přejezd prahu (δh u B) · povrchy [doplnit]</p>
+</div>
+<div class="foot"><p>Termín a místo měření: [doplnit]</p><p class="pg"></p></div>
+<aside>Metodika měření na AGV.
+Sestava a záznam: oba senzory pod vozidlem současně, A v definované výšce, B na držáku 10–27 mm, IMU stanice na rámu. Změřit polohy r a natočení ψs obou senzorů vůči středu otáčení. Záznam přes síťový TAP s hardwarovým časem – všechny zdroje v jednom pcapu; reference jsou enkodéry kol přes PROFINET.
+Metriky: RMS rozdílu proti enkodérům pro vx, vy a ω. Chybu měřítka a offset oddělíme lineární regresí v = s·v_enc + b (s ≠ 1 = chyba měřítka/kalibrace, b = offset). Latenci určíme z maxima křížové korelace. Dostupnost = podíl času s kvalitou nad prahem. Pozor: enkodéry samy chybují při prokluzu – ve scénářích s prokluzem je rozdíl spíš chybou enkodérů.
+Poloha: jízda po uzavřené trajektorii (návrat na start) – drift bez IMU a s IMU, příčnou chybu porovnat s odhadem ½·v·b_g·t².
+Scénáře podle známých slabin: přímá jízda v několika rychlostech (linearita měřítka), otáčení na místě (korekce ω × r a správnost r), boční pohyb (vy), rozjezd a brzdění (náklon, prokluz kol), přejezd prahu (citlivost B na δh, skoky výšky u A), různé povrchy (textura, lesk).</aside>
+</section>

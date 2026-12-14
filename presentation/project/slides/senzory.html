@@ -1,0 +1,21 @@
+<section id="senzory">
+<p class="eyebrow">Testované senzory</p>
+<h2>Parametry z katalogu</h2>
+<table class="rise" style="--i:0">
+<tr class="head"><th style="width:28%">&#160;</th><th style="width:36%">A · MTF-01P (vysoko)</th><th style="width:36%">B · SparkFun OTOS (nízko)</th></tr>
+<tr class="band"><td>Flow čip</td><td>PixArt PMW3901</td><td>PixArt PAA5160E1</td></tr>
+<tr><td>Pracovní výška</td><td>od 8 cm výš</td><td>10–27 mm</td></tr>
+<tr class="band"><td>Osvětlení</td><td>žádné, okolní světlo</td><td>vlastní laser (třída 1)</td></tr>
+<tr><td>Měření výšky</td><td>laserový ToF, do 12 m</td><td>není, výška daná montáží</td></tr>
+<tr class="band"><td>IMU</td><td>není (→ IMU stanice)</td><td>LSM6DSO, fúze v modulu</td></tr>
+<tr><td>Max. rychlost</td><td>7 m/s ve výšce 1 m</td><td>2,5 m/s, chyba 3–5 %</td></tr>
+<tr class="band"><td>Rozhraní</td><td>UART, 100 Hz</td><td>I2C, čteno 100 Hz</td></tr>
+<tr><td>Navržen pro</td><td>drony (držení pozice)</td><td>pozemní roboty</td></tr>
+</table>
+<div class="foot"><p>Zdroj: katalogové listy výrobců; chyba 3–5 % udává SparkFun</p><p class="pg"></p></div>
+<aside>Katalogové parametry – hlavní rozdíl je v koncepci.
+MTF-01P je modul pro drony: optický čip PMW3901 bez vlastního osvětlení, pracovní vzdálenost od 8 cm do metrů, laserový ToF do 12 m (mrtvá zóna 2 cm), max. rychlost 7 m/s ve výšce 1 m. Čip je omezen úhlovou rychlostí obrazu, takže maximální rychlost roste s výškou – při 12 cm je limit výrazně nižší. Na dronu slouží k držení pozice nad zemí.
+OTOS je pro pozemní roboty: PAA5160E1 je z rodiny myších senzorů, s laserovým osvětlením, pracuje v 10–27 mm, max. rychlost 2,5 m/s, chyba 3–5 % podle SparkFun. Obsahuje IMU LSM6DSO a vnitřní fúzi. Výška se neměří, je dána montáží.
+Rozhraní: A UART 100 Hz; B I2C (100 kHz, jedno čtení ≈ 4 ms; pro rychlejší čtení lze 400 kHz).
+K max. rychlosti B: 2,5 m/s stačí pro většinu AGV, ověřit s maximální rychlostí konkrétního vozidla.</aside>
+</section>

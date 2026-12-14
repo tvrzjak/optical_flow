@@ -1,0 +1,47 @@
+<section id="sestava">
+<p class="eyebrow">Testovací sestava</p>
+<h2>Dva senzory, dvě výšky, jedna IMU stanice</h2>
+<div class="fade" style="--i:0;position:relative;width:1664px;height:380px">
+<svg aria-label="Bokorys podvozku: senzor A vysoko pod rámem se širokým zorným polem a paprskem dálkoměru, senzor B těsně nad podlahou, IMU stanice na rámu" width="1664" height="380" viewBox="0 0 1664 380" style="position:absolute;left:0;top:0;width:1664px;height:380px">
+<rect x="180" y="40" width="1300" height="190" rx="28" fill="#FFFFFF" stroke="#231C1A" stroke-width="3"/>
+<circle cx="330" cy="280" r="60" fill="#231C1A"/><circle cx="330" cy="280" r="22" fill="#C9C0BC"/>
+<circle cx="1330" cy="280" r="60" fill="#231C1A"/><circle cx="1330" cy="280" r="22" fill="#C9C0BC"/>
+<path d="M600 252 L500 340 L700 340 Z" fill="#FBE0DB"/>
+<line x1="600" y1="252" x2="500" y2="340" stroke="#6A6159" stroke-width="2" stroke-dasharray="8 6"/>
+<line x1="600" y1="252" x2="700" y2="340" stroke="#6A6159" stroke-width="2" stroke-dasharray="8 6"/>
+<line x1="600" y1="252" x2="600" y2="340" stroke="#3E93B8" stroke-width="4"/>
+<rect x="560" y="230" width="80" height="22" rx="4" fill="#D52E20"/>
+<line x1="980" y1="230" x2="980" y2="318" stroke="#231C1A" stroke-width="5"/>
+<rect x="945" y="318" width="70" height="12" rx="3" fill="#D52E20"/>
+<path d="M955 330 L948 340 L1012 340 L1005 330 Z" fill="#F6A22B"/>
+<rect x="1150" y="95" width="130" height="80" rx="10" fill="#F7F2EF" stroke="#231C1A" stroke-width="2"/>
+<line x1="20" y1="340" x2="1644" y2="340" stroke="#231C1A" stroke-width="3"/>
+<g fill="#C9C0BC">
+<circle cx="60" cy="356" r="4"/><circle cx="140" cy="364" r="5"/><circle cx="230" cy="352" r="3"/><circle cx="320" cy="366" r="6"/><circle cx="410" cy="355" r="4"/><circle cx="500" cy="365" r="5"/><circle cx="590" cy="353" r="3"/><circle cx="680" cy="364" r="6"/><circle cx="770" cy="356" r="4"/><circle cx="860" cy="366" r="5"/><circle cx="950" cy="352" r="3"/><circle cx="1040" cy="364" r="6"/><circle cx="1130" cy="355" r="4"/><circle cx="1220" cy="366" r="5"/><circle cx="1310" cy="353" r="3"/><circle cx="1400" cy="364" r="6"/><circle cx="1490" cy="356" r="4"/><circle cx="1580" cy="366" r="5"/>
+</g>
+</svg>
+<p class="tag" style="position:absolute;left:470px;top:170px;width:24px;text-align:center">A</p>
+<p class="tag" style="position:absolute;left:1010px;top:250px;width:24px;text-align:center">B</p>
+<p style="position:absolute;left:1150px;top:114px;width:130px;font-size:26px;font-weight:700;text-align:center">C · IMU</p>
+</div>
+<div class="row" style="margin-top:40px">
+<div class="card rise" style="--i:1;width:533px;padding:28px 32px">
+<p class="num">A · VYSOKO · MTF-01P</p>
+<p class="body">Flow čip <b>PMW3901</b> (zorné pole 42°, od 8 cm) + laserový <b>ToF dálkoměr</b>. Výška [__] cm.</p>
+</div>
+<div class="card rise" style="--i:2;width:533px;padding:28px 32px;border:3px solid #D52E20">
+<p class="num">B · NÍZKO · SPARKFUN OTOS</p>
+<p class="body">Čip <b>PAA5160E1</b> s vlastním laserovým osvětlením + IMU <b>LSM6DSO</b>. 10–27 mm nad podlahou.</p>
+</div>
+<div class="card rise" style="--i:3;width:533px;padding:28px 32px">
+<p class="num">C · IMU STANICE</p>
+<p class="body">Samostatná IMU na rámu: rotace ω a zrychlení pro fúzi se senzorem A a jako reference.</p>
+</div>
+</div>
+<div class="foot"><p>Všechny zdroje se zaznamenávají se společným HW časem</p><p class="pg"></p></div>
+<aside>Testovací sestava v bokorysu.
+A – MTF-01P pod rámem ve výšce [doplnit] cm: čip PMW3901 (zorné pole 42°, pracovní vzdálenost od 8 cm) a laserový ToF dálkoměr (modrý paprsek) měřící výšku. Výstup UART, protokol Micolink, 100 Hz; na RPi náš filtr a odeslání po UDP.
+B – SparkFun OTOS na držáku těsně nad podlahou (10–27 mm): optický čip PAA5160E1 s vlastním laserovým osvětlením (třída 1) a IMU LSM6DSO. Uvnitř modulu běží fúze, přes I2C dostáváme polohu, rychlost, zrychlení a jejich σ. Čteno 100 Hz.
+C – IMU stanice: samostatná IMU na rámu vozidla. Dává ω a zrychlení pro fúzi se senzorem A (který IMU nemá) a slouží i jako reference rotace.
+Všechny zdroje se zaznamenávají přes síťový TAP s hardwarovým časem spolu s enkodéry kol, takže je lze přesně časově srovnat. Pro kinematiku je potřeba změřit polohu obou senzorů vůči středu otáčení (r) a jejich natočení (ψs).</aside>
+</section>

@@ -11,13 +11,39 @@ na překážku/nerovnost). Výstup je určen jako jeden ze vstupů budoucí
 fúze s IMU (heading, kompenzace zrychlení) – sám o sobě neřeší rotaci
 podvozku.
 
+Vedle něj je v repozitáři druhý senzor **SparkFun OTOS** (složka `otos/`), který měří
+nízko nad podlahou a fúzi s IMU dělá sám uvnitř modulu. Princip obou senzorů a jejich srovnání
+popisuje kap. 12, výsledky z AGV kap. 13.
+
 ![](./docs/4.png)
 
 ## 2. Hardware a připojení
 
-- Senzory: Optical FLow camera PMW 3901, distance ToF
-- Rozhraní na RPi: `/dev/ttyAMA0`.
-- Uživatel spouštějící skripty musí být ve skupině `dialout`.
+| | senzor A: MTF-01P | senzor B: SparkFun OTOS |
+|---|---|---|
+| čip optického flow | PixArt PMW3901 | PixArt PAA5160E1 |
+| výška | ToF dálkoměr v modulu, ≥ 8 cm | pevná, 10–27 mm, vlastní laserové osvětlení |
+| IMU | ne (externí IMU) | LSM6DSO v modulu, fúze uvnitř |
+| rozhraní na RPi | UART `/dev/ttyAMA0`, 115200 Bd (skupina `dialout`) | I2C-1, adresa 0x17 (skupina `i2c`) |
+| výstup do sítě | `of-forward` → `192.168.20.255:12346` | `otos-forward` → `192.168.20.255:12347` |
+
+**Příprava čisté karty (RPi OS Lite, Raspberry Pi 4):**
+
+```bash
+sudo raspi-config nonint do_i2c 0             # I2C
+sudo raspi-config nonint do_serial_cons 1     # bez sériové konzole
+sudo raspi-config nonint do_serial_hw 0       # UART zapnutý
+echo dtoverlay=disable-bt | sudo tee -a /boot/firmware/config.txt              # RPi 4: PL011 (ttyAMA0) na GPIO14/15 místo Bluetooth
+echo dtparam=i2c_arm_baudrate=400000 | sudo tee -a /boot/firmware/config.txt   # OTOS plných 100 Hz
+sudo systemctl disable hciuart
+sudo apt install python3-serial python3-smbus i2c-tools
+sudo bash scripts/setup_logging_service.sh    # MTF-01P, kap. 9
+sudo bash scripts/setup_otos_service.sh       # OTOS, otos/README.md
+sudo reboot
+```
+
+Na RPi 5 je `/dev/ttyAMA0` na GPIO14/15 už ve výchozím stavu, `disable-bt` tam není potřeba.
+Zapojení MTF-01P: TX senzoru → pin 10 (RX), RX senzoru → pin 8 (TX), OTOS na piny 1/3/5/6 (3V3, SDA, SCL, GND).
 
 ## 3. Přehled modulů
 
@@ -30,6 +56,8 @@ podvozku.
 | `raw_forwarder.py` | Přeposílá syrové Micolink rámce přes UDP (pro vzdálené ladění). |
 | `calibration_tool.py` | Grafický kalibrační a diagnostický nástroj (matplotlib). |
 | `example_listener.py` | Referenční UDP klient (příjem a parsování výstupu). |
+| `otos/` | SparkFun OTOS (PAA5160E1 + IMU) na I2C: forwarder do sítě (služba `otos-forward`), prohlížeč, viz `otos/README.md`. |
+| `presentation/` | Zdroj prezentace (princip optického flow, matematika, srovnání senzorů), slidy jako HTML. |
 
 
 
@@ -201,6 +229,10 @@ UART smí mít otevřený jen jeden proces – před `sensor`, `forward` nebo `c
 službu zastavit příkazem `logging stop` a po skončení zase spustit `logging start` (menu na to
 samo upozorní).
 
+Obdobně služba `otos-forward` (`sudo bash scripts/setup_otos_service.sh`) posílá po startu
+pakety SparkFun OTOS na `192.168.20.255:12347` (100 Hz, 56 B). Oba senzory pak jdou sledovat
+ve Wiresharku filtrem `udp.port in {12346 12347}`. Podrobnosti o OTOS jsou v `otos/README.md`.
+
 ### Jednorázové zapnutí telnetu (na RPi)
 
 ```bash
@@ -317,17 +349,66 @@ přístupu na port 23 firewallem (např. `ufw`) jen z adresy servisního PC.
 | Po restartu RPi nejde `telnet <adresa>` navázat vůbec (adresa neodpovídá) | `eth0` čekalo na DHCP, které na přímém spojení RPi-PC není, a zůstalo "disconnected" | Nastavit trvalou statickou IP: `sudo bash scripts/setup_eth0_static.sh` (viz kap. 9) |
 | Přes SSH/`mtfctl.sh` `python3: command not found` / chybí knihovny | špatné PATH nebo se používá jiný Python než ten s nainstalovanými balíčky | Spouštět přes `./mtfctl.sh ...` z adresáře projektu, případně ověřit `python3 -c "import serial, numpy"` |
 
-## 12. Reálné testy na AGV
+## 12. Princip a volba senzoru
 
-Jde o první orientační testy. Senzor byl na AGV (mecanum) jen provizorně přichycený na
+Shrnutí prezentace ze složky `presentation/`.
+
+### Co senzor měří
+
+Optický flow senzor je malá kamera (PMW3901 35 × 35 px, zorné pole ~42°), která snímá podlahu
+stovky až tisíce snímků za sekundu a hledá posun obrazu mezi dvěma snímky. Rovnice
+pohybového pole (Longuet-Higgins & Prazdny) pro kameru kolmo k podlaze ve výšce h:
+
+    ū / f = −vx / h − ωy        (obdobně pro druhou osu)
+
+- **Měřítko dává výška:** senzor měří úhlovou rychlost obrazu, ne rychlost. Rychlost je
+  v = h · Δn · α / Δt, kde α = FOV / N ≈ 0,0209 rad/px. Proto ToF dálkoměr u senzoru A.
+- **Náklon je od translace nerozlišitelný:** náklon rychlostí ω posune obraz stejně jako pohyb
+  rychlostí h · ω. Bez gyroskopu je nelze oddělit, proto IMU.
+- Rotace kolem svislé osy a změna výšky dávají pole, které se přes celý obraz průměruje k nule.
+
+### Jak jít pod rozlišení pixelu
+
+- **Block matching (SAD):** hledá posun d minimalizující součet absolutních rozdílů bloku v okně ±R px.
+- **Parabolická interpolace:** z hodnot S₋₁, S₀, S₊₁ kolem minima
+  δ = (S₋₁ − S₊₁) / (2 (S₋₁ − 2 S₀ + S₊₁)), tedy zlomek pixelu (pozor na „pixel locking“).
+- **Lucas–Kanade:** gradientní metoda, d = −Iₜ / Iₓ; v 2D přes strukturní tenzor G, spolehlivost
+  podle jeho menšího vlastního čísla.
+
+### Rozpočet chyb a proč nízký senzor
+
+| | A: MTF-01P, h ≈ 12 cm | B: OTOS, h ≈ 10 mm |
+|---|---|---|
+| změna výšky δh = 1 mm (δv/v = δh/h) | 0,8 % | 10 % |
+| chyba z náklonu h · ω při 1 °/s | 2,1 mm/s | 0,17 mm/s |
+| šum výšky z ToF ±1 cm | ~8 % do rychlosti | není (měřítko = kalibrační konstanta) |
+| osvětlení | bez vlastního, ve stínu podvozku klesá kvalita | vlastní laser, nezávislé na okolí |
+| IMU | externí (IMU stanice, EKF) | LSM6DSO v modulu, synchronní fúze uvnitř |
+
+**IMU je potřeba v obou případech:** senzor mimo střed otáčení měří v + ω × r, takže pro
+rychlost středu AGV se odečítá ω × r (r = poloha senzoru); gyro dává natočení pro polohu
+a akcelerometr přemostí výpadky flow. Drift polohy pak určuje hlavně bias gyra
+(příčná chyba ≈ ½ · v · b_g · t², např. 0,31 m za 60 s při 1 m/s a 0,01 °/s).
+
+Z testů na stole vyšel lépe **nízký senzor B s vlastní IMU**: vlastní osvětlení, ~12× menší vliv
+náklonu, žádný šum dálkoměru v řetězci a IMU přímo v modulu. Jeho rizikem je citlivost na změnu
+výšky (tuhá montáž, prahy) a nutnost kalibrovat měřítko na povrch. Měření na AGV (kap. 13)
+to potvrzují.
+
+## 13. Reálné testy na AGV
+
+Data se nahrávala přes síťový TAP spolu s IMU, enkodéry kol a lidary a vyhodnotila se offline proti
+skutečné rychlosti středu AGV (mecanum). RMSE: vx podélně / vy příčně [mm/s], ω [mrad/s].
+
+### 13.1 Senzor A: MTF-01P + IMU
+
+Jde o první orientační testy. Senzor byl na AGV jen provizorně přichycený na
 kartonu, 0,67 m před středem, 0,03 m vlevo a 0,38 m nad podlahou, bez přisvícení. Uchycení
 bylo hodně nedokonalé: výška senzoru (ToF) za jízdy kolísala o ±3 cm a senzor byl zbytečně vysoko.
-Data se nahrávala spolu s IMU, enkodéry kol a lidary a vyhodnotila se offline proti skutečné
-rychlosti AGV.
 
 ![](./docs/agv_montaz.jpg)
 
-### Jak to funguje
+#### Jak to funguje
 
 - **RPi** posílá po startu syrové rámce senzoru jako broadcast `192.168.20.255:12346`
   (100 Hz, služba `of-forward`, kap. 9).
@@ -339,9 +420,9 @@ rychlosti AGV.
   - když flow dlouhodobě nesouhlasí s IMU, filtr mu dočasně méně věří;
   - v klidu se rychlost nuluje (ZUPT).
 
-### Výsledky
+#### Výsledky
 
-Chyba rychlosti středu AGV (RMSE, vx podélně / vy příčně [mm/s], ω [mrad/s]), dvě jízdy do 0,1 m/s:
+Dvě jízdy do 0,1 m/s:
 
 | metoda | jízda 1 (reference: lidar) | jízda 2 (reference: enkodéry kol) | zpoždění |
 |---|---|---|---|
@@ -363,7 +444,7 @@ podlahy.
 
 ![](./docs/agv_zaznam3_rmse.png)
 
-### Mezery
+#### Mezery
 
 - **Hrubé rozlišení:** senzor posílá celé pixely za snímek (~8 cm/s ve výšce 0,39 m) a velká část
   pixelů je nulová. Rychlost dává až průměrování nebo fúze s IMU.
@@ -371,27 +452,70 @@ podlahy.
 - **Citlivost na osvětlení:** ve špatně osvětlených místech měří flow jen ~50 % rychlosti. IMU to
   jen zmírní a ukazatel kvality flow to nedetekuje.
 
+### 13.2 Senzor B: SparkFun OTOS
+
+Záznam z 9. 12. 2026: 155 s, dráha 26,6 m, jízdy podélně i příčně do 0,53 m/s a otáčení na místě
+0,46 rad/s. OTOS pevně pod AGV, 0,60 m před středem (rameno nafitované z otáčení: 0,598 / −0,006 m,
+natočení 0,75°). **Bez externí IMU**, jen fúze uvnitř modulu. Reference: enkodéry kol.
+
+Přenos byl bez chyb: 100,0 Hz, žádné mezery ani restarty, varování sledování v 0,02 % vzorků,
+náklon nikdy.
+
+**Kalibrace na enkodéry** (jednorázová, `otos/calib.json` ve vyhodnocení):
+- měřítko x 1,116, y 1,097, ω 0,983: **OTOS na této podlaze podhodnocuje rychlost o ~10 %**
+  (výrobce udává 3–5 %), měřítko je tedy nutné kalibrovat na konkrétní povrch;
+- při otáčení na místě ukazuje OTOS příčnou rychlost ~−22 mm/s při 0,46 rad/s (oba směry otáčení),
+  ve vyhodnocení se odečítá jako empirický člen b · |ω|; příčina zatím neznámá.
+
+| OTOS | vx | vy | ω | zpoždění výstupu |
+|---|---|---|---|---|
+| montáž bez kalibrace | 29 | 30 | 16 | ~15 ms |
+| **po kalibraci měřítka** | **17** | **21** | **17** | **~20 ms** |
+
+Chyba podle rychlosti AGV (po kalibraci):
+
+| rychlost [m/s] | 0,01–0,15 | 0,15–0,30 | 0,30–0,45 | nad 0,45 |
+|---|---|---|---|---|
+| vx / vy / ω | **9 / 9 / 6** | 14 / 19 / 12 | 23 / 40 / 21 | 31 / 29 / 28 |
+
+![](./docs/agv_otos_prubeh.png)
+
+![](./docs/agv_otos_rmse.png)
+
+- Šum roste s rychlostí, hlavně s vibracemi mecanum kol (průměr sleduje enkodéry dobře, viz průběh).
+- Poloha integrovaná jen z rychlosti OTOS (bez jakékoli korekce) skončila po 26,6 m dráhy 0,87 m
+  od polohy z enkodérů, tj. ~3 % dráhy.
+
+### 13.3 Srovnání A × B
+
+Při rychlosti do 0,15 m/s (nejbližší podmínky obou testů):
+
+| | vx | vy | ω | zpoždění |
+|---|---|---|---|---|
+| A: flow samotný (jízda 2) | 22 | 34 | 45 | ~170 ms |
+| A: flow + IMU (Kalmanův filtr, jízda 2) | 17 | 6 | 5 | ~5–15 ms |
+| **B: OTOS samotný, po kalibraci** | **9** | **9** | **6** | **~20 ms** |
+
+OTOS bez jakékoli externí IMU a vlastní fúze dosahuje stejné úrovně jako MTF-01P s Kalmanovým filtrem
+a IMU a navíc funguje až do 0,53 m/s. Pozor: testy byly v jiné dny, na jiných místech a A měl
+provizorní montáž, srovnání je proto orientační. Společný záznam obou senzorů zároveň je další krok.
+
 ### Co dál
 
-Výsledky jsou zatížené hlavně provizorní montáží. Pro další testy:
-
-1. **Upevnit senzor pevně a výrazně níž nad podlahu.** Rozlišení je úměrné výšce: např. v 0,10 m by
-   byl krok ~2 cm/s místo ~8 cm/s (minimum senzoru je 8 cm nad podlahou). Pevné uchycení odstraní kolísání výšky.
-2. **Přisvítit podlahu** (ideálně rovnoměrné LED kolem senzoru). Pomůže kvalitě flow a výpadkům na hladkých
-   místech.
-3. Kalibraci měřítek os zopakovat na cílové podlaze a fúzi s IMU přenést do zařízení místo EMA v
-   `estimator.py`.
-
-S pevnou nízkou montáží a přisvícením se dají čekat výrazně lepší výsledky, zejména v podélné
-ose.
+1. **Společný záznam A a B** na stejné jízdě, včetně vyšších rychlostí a přejezdu prahu (citlivost B na výšku).
+2. **A: pevná a nižší montáž + přisvícení podlahy.** Rozlišení je úměrné výšce: např. v 0,10 m by
+   byl krok ~2 cm/s místo ~8 cm/s (minimum senzoru je 8 cm nad podlahou).
+3. **B: kalibrace měřítka na cílové podlahy** a vyjasnit příčný posun při otáčení na místě.
+4. Fúzi s IMU přenést do zařízení místo EMA v `estimator.py` (A), u B ověřit, zda externí gyro
+   ještě sníží chybu ω a drift polohy.
 
 ### Posouzení
 
-Na první testy s provizorním uchycením, bez přisvícení a se senzorem zbytečně vysoko považuji
-výsledky za velmi dobré:
-- fúze s IMU dává rychlost prakticky bez zpoždění;
-- chyba je v příčném směru ~6 mm/s a v otáčení ~5 mrad/s;
-- podélný směr je dobrý všude, kde senzor neztratil světlo.
+- **A (MTF-01P):** na provizorní montáž bez přisvícení velmi dobré výsledky, ale jen s externí IMU
+  a Kalmanovým filtrem; slabiny jsou rozlišení (výška) a citlivost na osvětlení.
+- **B (OTOS):** potvrzuje závěr z prezentace: nízký senzor s vlastním osvětlením a IMU je
+  robustnější, při nízké rychlosti dává bez externí fúze ~9 mm/s a funguje bez výpadků do 0,53 m/s.
+  Vyžaduje kalibraci měřítka (~10 %) a šum roste s vibracemi.
 
-Hlavní slabiny (rozlišení a osvětlení) jsou dané montáží a dají se řešit. Metoda optický flow +
-IMU proto vypadá slibně a má smysl ji dál rozvíjet.
+Optický flow jako odometrie AGV nezávislá na kolech vypadá slibně; dál se vyplatí rozvíjet hlavně
+variantu B, případně doplněnou o externí gyro.

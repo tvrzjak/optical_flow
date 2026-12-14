@@ -1,0 +1,65 @@
+<section id="princip">
+<p class="eyebrow">Princip</p>
+<h2>Kamera sleduje, jak „ujíždí“ podlaha</h2>
+<div class="row" style="gap:48px;align-items:flex-start">
+<div class="rise" style="--i:0;width:500px;display:flex;flex-direction:column;gap:24px">
+<svg aria-label="Snímek podlahy v čase t: nepravidelná textura skvrn" width="500" height="440" viewBox="0 0 500 440">
+<defs><clipPath id="pc1"><rect x="0" y="0" width="500" height="440" rx="20"/></clipPath></defs>
+<rect x="0" y="0" width="500" height="440" rx="20" fill="#E6DDD7"/>
+<g clip-path="url(#pc1)" fill="#6A6159">
+<circle cx="60" cy="80" r="16"/><circle cx="160" cy="50" r="10"/><circle cx="270" cy="110" r="20"/><circle cx="380" cy="70" r="11"/><circle cx="455" cy="150" r="9"/>
+<circle cx="90" cy="190" r="12"/><circle cx="210" cy="210" r="18"/><circle cx="340" cy="200" r="13"/><circle cx="440" cy="260" r="15"/>
+<circle cx="60" cy="300" r="19"/><circle cx="180" cy="320" r="11"/><circle cx="300" cy="300" r="16"/><circle cx="400" cy="350" r="10"/>
+<circle cx="130" cy="400" r="13"/><circle cx="250" cy="395" r="9"/><circle cx="350" cy="420" r="12"/>
+</g>
+</svg>
+<p><b>Snímek v čase t</b></p>
+<p class="small">Čip snímá malý výřez podlahy. Stačí jakákoli textura: zrno betonu, šmouhy, spáry.</p>
+</div>
+<div class="rise" style="--i:2;width:500px;display:flex;flex-direction:column;gap:24px">
+<svg aria-label="Snímek v čase t plus delta t: stejná textura posunutá doprava dolů" width="500" height="440" viewBox="0 0 500 440">
+<defs><clipPath id="pc2"><rect x="0" y="0" width="500" height="440" rx="20"/></clipPath></defs>
+<rect x="0" y="0" width="500" height="440" rx="20" fill="#E6DDD7"/>
+<g clip-path="url(#pc2)" fill="#6A6159">
+<g transform="translate(44 26)">
+<circle cx="60" cy="80" r="16"/><circle cx="160" cy="50" r="10"/><circle cx="270" cy="110" r="20"/><circle cx="380" cy="70" r="11"/><circle cx="455" cy="150" r="9"/>
+<circle cx="90" cy="190" r="12"/><circle cx="210" cy="210" r="18"/><circle cx="340" cy="200" r="13"/><circle cx="440" cy="260" r="15"/>
+<circle cx="60" cy="300" r="19"/><circle cx="180" cy="320" r="11"/><circle cx="300" cy="300" r="16"/><circle cx="400" cy="350" r="10"/>
+<circle cx="130" cy="400" r="13"/><circle cx="250" cy="395" r="9"/><circle cx="350" cy="420" r="12"/>
+<circle cx="-30" cy="140" r="14"/><circle cx="20" cy="-10" r="12"/><circle cx="200" cy="-15" r="15"/>
+</g>
+</g>
+</svg>
+<p><b>Snímek v čase t + Δt</b></p>
+<p class="small">O pár milisekund později je stejný vzor posunutý. Vozidlo popojelo opačným směrem.</p>
+</div>
+<div class="rise" style="--i:4;width:500px;display:flex;flex-direction:column;gap:24px">
+<svg aria-label="Překrytí obou snímků: šipky ukazují společný posun všech skvrn" width="500" height="440" viewBox="0 0 500 440">
+<defs>
+<clipPath id="pc3"><rect x="0" y="0" width="500" height="440" rx="20"/></clipPath>
+<marker id="pah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231C1A"/></marker>
+</defs>
+<rect x="0" y="0" width="500" height="440" rx="20" fill="#FFFFFF" stroke="#ECE4E0" stroke-width="2"/>
+<g clip-path="url(#pc3)">
+<g fill="#C9C0BC">
+<circle cx="60" cy="80" r="16"/><circle cx="270" cy="110" r="20"/><circle cx="210" cy="210" r="18"/><circle cx="60" cy="300" r="19"/><circle cx="300" cy="300" r="16"/><circle cx="380" cy="70" r="11"/><circle cx="130" cy="400" r="13"/>
+</g>
+<g fill="#D52E20">
+<circle cx="104" cy="106" r="16"/><circle cx="314" cy="136" r="20"/><circle cx="254" cy="236" r="18"/><circle cx="104" cy="326" r="19"/><circle cx="344" cy="326" r="16"/><circle cx="424" cy="96" r="11"/><circle cx="174" cy="426" r="13"/>
+</g>
+<g stroke="#231C1A" stroke-width="4" marker-end="url(#pah)">
+<line x1="60" y1="80" x2="94" y2="100"/><line x1="270" y1="110" x2="302" y2="129"/><line x1="210" y1="210" x2="242" y2="229"/><line x1="60" y1="300" x2="92" y2="319"/><line x1="300" y1="300" x2="332" y2="319"/>
+</g>
+</g>
+</svg>
+<p><b>Posun Δx, Δy v pixelech</b></p>
+<p class="small">Čip najde posun, při kterém se snímky nejlépe překryjí. Všechny body se posunou stejně.</p>
+</div>
+</div>
+<div class="foot"><p>Stejný princip jako optická myš — jen jinak vysoko nad podlahou</p><p class="pg"></p></div>
+<aside>Intuice – jeden obrázek ušetří hodně vysvětlování. Senzor je miniaturní kamera (desítky × desítky pixelů) s vysokou snímkovou frekvencí, která kouká kolmo dolů na podlahu. Nerozpoznává objekty, pracuje jen s texturou: zrno betonu, šmouhy, spáry, nečistoty.
+Vlevo snímek v čase t, uprostřed o pár ms později: stejný vzor je posunutý. Vpravo překrytí: šedé jsou původní polohy, červené nové. Všechny body se posunuly stejně, protože podlaha je rovina a kamera se jen posunula. Úkolem čipu je najít tento společný posun Δx, Δy v pixelech. Pozor na znaménko: obraz se posouvá opačně, než jede vozidlo.
+Výstupem čipu je posun v pixelech za čas, tedy úhlová rychlost obrazu – ne rychlost v m/s. K tomu potřebujeme vzdálenost k podlaze (slide Měřítko).
+Princip je stejný jako u optické myši. Myš je ale prakticky na povrchu a má pevnou geometrii, my jsme u varianty A centimetry nad podlahou.
+Kromě posunu čip vrací ukazatel kvality (jak dobře se snímky shodují, kolik je v obraze textury). Ten používáme k zahazování špatných vzorků.</aside>
+</section>

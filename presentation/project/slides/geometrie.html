@@ -1,0 +1,55 @@
+<section id="geometrie">
+<p class="eyebrow">Měřítko</p>
+<h2>Z pixelů na m/s</h2>
+<div class="row" style="gap:72px;align-items:flex-start">
+<div class="fade" style="--i:0;position:relative;width:760px;height:600px">
+<svg aria-label="Model dírkové kamery z boku: pixel o rozteči p ve vzdálenosti f za čočkou vidí pod úhlem alfa úsek podlahy délky h krát alfa" width="760" height="600" viewBox="0 0 760 600" style="position:absolute;left:0;top:0;width:760px;height:600px">
+<rect x="0" y="0" width="760" height="600" rx="20" fill="#FFFFFF" stroke="#ECE4E0" stroke-width="2"/>
+<path d="M350 120 L350 540 L521 540 Z" fill="#FBE0DB"/>
+<g fill="#E6DDD7" stroke="#FFFFFF" stroke-width="2">
+<rect x="250" y="40" width="25" height="20"/><rect x="275" y="40" width="25" height="20"/><rect x="300" y="40" width="25" height="20"/><rect x="350" y="40" width="25" height="20"/><rect x="375" y="40" width="25" height="20"/><rect x="400" y="40" width="25" height="20"/><rect x="425" y="40" width="25" height="20"/>
+</g>
+<rect x="325" y="40" width="25" height="20" fill="#D52E20" stroke="#FFFFFF" stroke-width="2"/>
+<ellipse cx="350" cy="120" rx="60" ry="8" fill="#3E93B8" opacity="0.5"/>
+<line x1="325" y1="60" x2="521" y2="540" stroke="#D52E20" stroke-width="2"/>
+<line x1="350" y1="60" x2="350" y2="540" stroke="#D52E20" stroke-width="2"/>
+<line x1="60" y1="540" x2="720" y2="540" stroke="#231C1A" stroke-width="3"/>
+<line x1="350" y1="540" x2="521" y2="540" stroke="#D52E20" stroke-width="8"/>
+<line x1="210" y1="60" x2="210" y2="120" stroke="#231C1A" stroke-width="2"/>
+<path d="M204 72 L210 60 L216 72 Z M204 108 L210 120 L216 108 Z" fill="#231C1A"/>
+<line x1="640" y1="120" x2="640" y2="540" stroke="#231C1A" stroke-width="2"/>
+<path d="M634 132 L640 120 L646 132 Z M634 528 L640 540 L646 528 Z" fill="#231C1A"/>
+<path d="M350 200 A80 80 0 0 0 381 194" fill="none" stroke="#231C1A" stroke-width="3"/>
+</svg>
+<p class="fig-l" style="position:absolute;left:470px;top:28px;width:200px;color:#D52E20;font-weight:700">1 pixel, rozteč p</p>
+<p class="fig-l" style="position:absolute;left:170px;top:72px;width:36px;color:#231C1A;font-weight:700">f</p>
+<p class="fig-l" style="position:absolute;left:420px;top:104px;width:120px;color:#3E93B8">čočka</p>
+<p class="fig-l" style="position:absolute;left:390px;top:200px;width:160px;color:#231C1A;font-weight:700">α = p / f</p>
+<p class="fig-l" style="position:absolute;left:652px;top:310px;width:60px;color:#231C1A;font-weight:700">h</p>
+<p class="fig-l" style="position:absolute;left:360px;top:550px;width:160px;color:#D52E20;font-weight:700;text-align:center">h·α</p>
+</div>
+<div style="width:832px;display:flex;flex-direction:column;gap:20px">
+<div class="card rise" style="--i:1;padding:24px 32px">
+<p class="num">ÚHEL NA PIXEL</p>
+<p class="eq">α = p / f = FOV / N</p>
+<p class="body">PMW3901: 42° / 35 px ≈ 0,0209 rad/px</p>
+</div>
+<div class="card rise" style="--i:2;padding:24px 32px">
+<p class="num">RYCHLOST</p>
+<p class="eq">v = h · Δn · α / Δt</p>
+<p class="body">Δn = akumulovaný posun včetně subpixelu. Senzor B: v = k·ΔN/Δt, h skryté v kalibraci k.</p>
+</div>
+<div class="card rise" style="--i:3;padding:24px 32px">
+<p class="num">KVANTIZACE</p>
+<p class="eq">Δv = h · α · δn / Δt</p>
+<p class="body">h = 12 cm, Δt = 10 ms: 1 px → 0,25 m/s, 0,1 px → 25 mm/s → nutný subpixel a akumulace v čipu.</p>
+</div>
+</div>
+</div>
+<div class="foot"><p>Malé úhly za periodu: tan(ωΔt) ≈ ωΔt</p><p class="pg"></p></div>
+<aside>Převod posunu v pixelech na rychlost v m/s – model dírkové kamery.
+Jeden pixel o rozteči p ve vzdálenosti f (ohnisková vzdálenost) za čočkou vidí pod úhlem α = p/f (červený kužel). Na podlahu ve výšce h se tento úhel promítne jako úsek délky h·α. Ekvivalentně α = FOV/N – zorné pole dělené počtem pixelů. Pro PMW3901: 42° / 35 px ≈ 0,0209 rad na pixel (35 px je údaj z paměti, ověřit v datasheetu).
+Rychlost: posun Δn pixelů za periodu Δt odpovídá úhlové rychlosti ω = Δn·α/Δt a rychlosti v = h·ω = h·Δn·α/Δt. Pro velké úhly by byl přesný vztah s tangens, ale za jednu periodu je posun zlomek stupně, takže tan(ωΔt) ≈ ωΔt.
+Senzor B (OTOS) výšku neměří, je pevná, takže vše se schová do jedné konstanty: v = k·ΔN/Δt, kde ΔN jsou interní jednotky posunu a k je kalibrační konstanta (SparkFun ji nabízí jako lineární škálování). Kalibrace = ujet známou vzdálenost a dopočítat k.
+Kvantizace: změna o celý pixel za 10 ms ve 12 cm znamená 0,12 · 0,0209 / 0,01 ≈ 0,25 m/s – nepoužitelně hrubé. S rozlišením 0,1 px dostaneme 25 mm/s. Proto je subpixelový odhad z předchozích slidů zásadní a čip akumuluje posuny přes mnoho interních snímků mezi dvěma výstupy (interní frekvence je výrazně vyšší než 100 Hz výstupu; konkrétní hodnotu ověřit v datasheetu).</aside>
+</section>

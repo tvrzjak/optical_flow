@@ -1,0 +1,61 @@
+<section id="subpixel">
+<p class="eyebrow">Odhad posunu · pod přesnost pixelu</p>
+<h2>Parabolická interpolace korelace</h2>
+<div class="row" style="gap:64px;align-items:flex-start">
+<div class="fade" style="--i:0;position:relative;width:760px;height:600px">
+<svg aria-label="Graf S v závislosti na posunu: sloupce pro celé pixely, minimum u 1 px; parabola proložená třemi body kolem minima má vrchol u 1,29 px" width="760" height="600" viewBox="0 0 760 600" style="position:absolute;left:0;top:0;width:760px;height:600px">
+<rect x="0" y="0" width="760" height="600" rx="20" fill="#FFFFFF" stroke="#ECE4E0" stroke-width="2"/>
+<line x1="70" y1="500" x2="720" y2="500" stroke="#231C1A" stroke-width="2"/>
+<line x1="70" y1="500" x2="70" y2="60" stroke="#231C1A" stroke-width="2"/>
+<g fill="#E6DDD7">
+<rect x="100" y="120" width="60" height="380"/><rect x="190" y="170" width="60" height="330"/><rect x="280" y="230" width="60" height="270"/>
+<rect x="640" y="270" width="60" height="230"/>
+</g>
+<rect x="370" y="300" width="60" height="200" fill="#F2B4AB"/>
+<rect x="460" y="410" width="60" height="90" fill="#D52E20"/>
+<rect x="550" y="380" width="60" height="120" fill="#F2B4AB"/>
+<path d="M382 261.2 Q503.5 542 625 312.4" fill="none" stroke="#3E93B8" stroke-width="5"/>
+<line x1="516" y1="424" x2="516" y2="500" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="6 5"/>
+<line x1="490" y1="460" x2="516" y2="460" stroke="#FFFFFF" stroke-width="5"/>
+<line x1="600" y1="196" x2="522" y2="406" stroke="#3E93B8" stroke-width="2"/>
+<circle cx="515.7" cy="415.7" r="10" fill="#3E93B8" stroke="#FFFFFF" stroke-width="3"/>
+</svg>
+<p class="fig-l" style="position:absolute;left:90px;top:510px;width:80px;text-align:center">−3</p>
+<p class="fig-l" style="position:absolute;left:180px;top:510px;width:80px;text-align:center">−2</p>
+<p class="fig-l" style="position:absolute;left:270px;top:510px;width:80px;text-align:center">−1</p>
+<p class="fig-l" style="position:absolute;left:360px;top:510px;width:80px;text-align:center;color:#231C1A;font-weight:700">0</p>
+<p class="fig-l" style="position:absolute;left:450px;top:510px;width:80px;text-align:center;color:#D52E20;font-weight:700">1</p>
+<p class="fig-l" style="position:absolute;left:540px;top:510px;width:80px;text-align:center;color:#231C1A;font-weight:700">2</p>
+<p class="fig-l" style="position:absolute;left:630px;top:510px;width:80px;text-align:center">3</p>
+<p class="fig-l" style="position:absolute;left:84px;top:64px;width:200px">S(d)</p>
+<p class="fig-l" style="position:absolute;left:330px;top:262px;width:120px;text-align:center;color:#231C1A">S₋₁</p>
+<p class="fig-l" style="position:absolute;left:420px;top:372px;width:120px;text-align:center;color:#D52E20;font-weight:700">S₀</p>
+<p class="fig-l" style="position:absolute;left:520px;top:342px;width:120px;text-align:center;color:#231C1A">S₊₁</p>
+<p class="fig-l" style="position:absolute;left:520px;top:120px;width:220px;color:#3E93B8;font-weight:700">vrchol: d = 1,29 px<br>δ = 0,29 px</p>
+<p class="fig-l" style="position:absolute;left:120px;top:556px;width:300px">posun d [px]</p>
+</div>
+<div style="width:840px;display:flex;flex-direction:column;gap:28px">
+<div class="rise" style="--i:1">
+<p class="lab">1 · PARABOLA PŘES 3 BODY KOLEM MINIMA</p>
+<p class="eqx">S(d) ≈ a·d² + b·d + c,  d ∈ {−1, 0, +1}</p>
+<p class="eqx">a = (S₋₁ − 2S₀ + S₊₁)/2,  b = (S₊₁ − S₋₁)/2</p>
+</div>
+<div class="rise" style="--i:2">
+<p class="lab">2 · VRCHOL</p>
+<p class="eqx">δ = −b / 2a = (S₋₁ − S₊₁) / 2(S₋₁ − 2S₀ + S₊₁)</p>
+</div>
+<div class="card rise" style="--i:3;padding:24px 32px">
+<p class="num">PŘÍKLAD Z GRAFU</p>
+<p style="font-size:28px">S₋₁ = 200, S₀ = 90, S₊₁ = 120</p>
+<p style="font-size:28px">δ = 80 / 280 = 0,29 → <b class="red-t">d = 1,29 px</b></p>
+</div>
+<p class="small rise" style="--i:4">Zvlášť v ose x a y. Přesnost omezuje šum a tvar korelační funkce; systematický bias k celým pixelům („pixel locking“) se zmenšuje rozmazáním obrazu přes ~2–3 px.</p>
+</div>
+</div>
+<div class="foot"><p>Celočíselné minimum z SAD + parabolický vrchol = subpixelový posun</p><p class="pg"></p></div>
+<aside>Jak jít pod přesnost jednoho pixelu – klíčové pro rozlišení rychlosti.
+Korelace dává cenu S jen v celých pixelech (sloupce). Minimum je v d = 1 px (červený sloupec S₀), sousedé jsou S₋₁ (d = 0) a S₊₁ (d = 2). Skutečný posun ale nemusí být celé číslo. Korelační funkce je kolem minima hladká, takže ji lokálně aproximujeme parabolou přes tři body (modrá křivka) a vezmeme její vrchol.
+Odvození: S(d) = a·d² + b·d + c, dosadíme d = −1, 0, +1 (vztaženo k celočíselnému minimu): S₋₁ = a − b + c, S₀ = c, S₊₁ = a + b + c. Odtud a = (S₋₁ − 2S₀ + S₊₁)/2 a b = (S₊₁ − S₋₁)/2. Vrchol paraboly leží v −b/2a, tedy δ = (S₋₁ − S₊₁) / 2(S₋₁ − 2S₀ + S₊₁). Celkový posun = celočíselné minimum + δ, kde δ leží v intervalu (−0,5; 0,5).
+Příklad z grafu: S₋₁ = 200, S₀ = 90, S₊₁ = 120 → δ = (200 − 120) / (2·(200 − 180 + 120)) = 80/280 = 0,29 → posun 1,29 px. Intuice: levý soused je výrazně horší než pravý, proto se skutečné minimum posouvá doprava od celého pixelu.
+Dělá se zvlášť pro x a y (případně 2D paraboloid). Praktická omezení: šum v hodnotách S se přenáší do δ. Parabola je jen aproximace skutečného tvaru korelační funkce, takže vzniká systematická chyba závislá na zlomkové části posunu – tzv. pixel locking (odhad je přitahován k celým pixelům). Známe to z PIV: zmírňuje se mírně rozmazaným obrazem (detail přes 2–3 px) nebo jiným interpolátorem (Gaussův fit). Dosažitelná přesnost bývá v desetinách pixelu.</aside>
+</section>

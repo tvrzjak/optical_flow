@@ -1,0 +1,31 @@
+<section id="zaver" class="dark">
+<p class="eyebrow" style="color:#F6A22B">Shrnutí</p>
+<h2 style="color:#F7F2EF">Závěry a další kroky</h2>
+<div class="row" style="gap:48px;align-items:flex-start">
+<div class="rise" style="--i:0;width:520px">
+<p style="font-size:96px;font-weight:800;color:#D52E20;line-height:1">1</p>
+<h3 style="color:#F7F2EF;margin-top:16px">v = −h·(ū/f + ω⊥)</h3>
+<p style="color:#C9C0BC">Měřítko určuje výška, náklon je od translace nerozlišitelný bez gyra.</p>
+</div>
+<div class="rise" style="--i:1;width:520px">
+<p style="font-size:96px;font-weight:800;color:#D52E20;line-height:1">2</p>
+<h3 style="color:#F7F2EF;margin-top:16px">B robustnější</h3>
+<p style="color:#C9C0BC">Vlastní osvětlení, 12× menší vliv náklonu, bez ToF; rizikem je δh/h.</p>
+</div>
+<div class="rise" style="--i:2;width:520px">
+<p style="font-size:96px;font-weight:800;color:#D52E20;line-height:1">3</p>
+<h3 style="color:#F7F2EF;margin-top:16px">Rotace přes IMU</h3>
+<p style="color:#C9C0BC">ω × r a heading z gyra; bias gyra dominuje driftu polohy.</p>
+</div>
+</div>
+<div class="rise" style="--i:4;margin-top:64px;border-top:2px solid #6A6159;padding-top:36px">
+<p style="color:#F6A22B;font-size:24px;font-weight:700;letter-spacing:3px">DALŠÍ KROKY</p>
+<p style="color:#F7F2EF;margin-top:12px">Měření na AGV · EKF pro A + IMU stanici · kalibrace k u B na povrchy · test přejezdu prahu</p>
+</div>
+<div class="foot"><p>Dotazy?</p><p class="pg"></p></div>
+<aside>Tři hlavní závěry:
+1) Optical flow měří úhlovou rychlost obrazu; rychlost v = −h·(ū/f + ω⊥). Měřítko určuje výška a náklon je od translace bez gyroskopu nerozlišitelný. Subpixelový odhad (parabola nebo gradientní metoda) je nutný pro použitelné rozlišení.
+2) Nízký senzor B je robustnější: vlastní osvětlení, 12× menší vliv náklonu, bez šumu dálkoměru, IMU v modulu. Jeho hlavním rizikem je relativní citlivost na výšku δh/h – řešit tuhou montáží a kalibrací.
+3) Rotaci a heading dodává IMU: korekce ω × r pro senzor mimo střed a natočení pro polohu. Drift polohy je dominantně dán biasem gyra.
+Další kroky: měření na AGV podle metodiky, implementace EKF pro A + IMU stanici, kalibrace k u B na reálné povrchy, test přejezdu prahu. Pak doplnit výsledky a rozhodnout o variantě pro další vývoj.</aside>
+</section>

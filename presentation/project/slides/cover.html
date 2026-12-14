@@ -1,0 +1,27 @@
+<section id="cover" class="dark" data-transition="fade">
+<svg aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px">
+<g fill="#F7F2EF" opacity="0.10">
+<circle cx="1180" cy="180" r="18"/><circle cx="1320" cy="120" r="10"/><circle cx="1480" cy="230" r="26"/><circle cx="1650" cy="150" r="12"/><circle cx="1780" cy="290" r="20"/>
+<circle cx="1240" cy="360" r="14"/><circle cx="1400" cy="420" r="22"/><circle cx="1580" cy="380" r="9"/><circle cx="1720" cy="480" r="16"/>
+<circle cx="1160" cy="560" r="24"/><circle cx="1330" cy="600" r="11"/><circle cx="1500" cy="640" r="19"/><circle cx="1680" cy="700" r="13"/><circle cx="1830" cy="620" r="9"/>
+<circle cx="1260" cy="780" r="15"/><circle cx="1440" cy="840" r="10"/><circle cx="1620" cy="900" r="21"/><circle cx="1790" cy="860" r="12"/>
+</g>
+<g fill="#D52E20">
+<circle cx="1230" cy="214" r="18"/><circle cx="1370" cy="154" r="10"/><circle cx="1530" cy="264" r="26"/><circle cx="1700" cy="184" r="12"/>
+<circle cx="1290" cy="394" r="14"/><circle cx="1450" cy="454" r="22"/><circle cx="1630" cy="414" r="9"/><circle cx="1770" cy="514" r="16"/>
+<circle cx="1210" cy="594" r="24"/><circle cx="1380" cy="634" r="11"/><circle cx="1550" cy="674" r="19"/><circle cx="1730" cy="734" r="13"/>
+<circle cx="1310" cy="814" r="15"/><circle cx="1490" cy="874" r="10"/><circle cx="1670" cy="934" r="21"/>
+</g>
+<g stroke="#F7F2EF" stroke-width="3" opacity="0.35">
+<line x1="1480" y1="230" x2="1530" y2="264"/><line x1="1400" y1="420" x2="1450" y2="454"/><line x1="1160" y1="560" x2="1210" y2="594"/><line x1="1500" y1="640" x2="1550" y2="674"/><line x1="1620" y1="900" x2="1670" y2="934"/>
+</g>
+</svg>
+<p class="eyebrow rise" style="--i:0;color:#F6A22B">AGV senzorika</p>
+<h1 class="rise" style="--i:1;width:1100px">Optical flow odometrie pro AGV</h1>
+<p class="lead rise" style="--i:2;width:980px;margin-top:40px;color:#C9C0BC">Bezkontaktní měření rychlosti podvozku z pohledu na podlahu — princip, kombinace s ToF a IMU, výhody oproti enkodérům.</p>
+<div class="foot"><p>[Jméno] · [datum prezentace]</p><p>MTF-01P · SparkFun OTOS · Raspberry Pi</p></div>
+<aside>Úvod (cca 30 s). Téma: odhad rychlosti podvozku AGV optickým senzorem pohybu (optical flow) namířeným na podlahu.
+Testovali jsme dvě varianty: A – MTF-01P (čip PMW3901 + laserový ToF dálkoměr) montovaný výš nad podlahou a doplněný samostatnou IMU stanicí; B – SparkFun OTOS (čip PAA5160E1 s vlastním laserovým osvětlením a 6osou IMU LSM6DSO) těsně nad podlahou.
+Oba senzory běží na Raspberry Pi a posílají data po Ethernetu (UDP broadcast). Záznam jde přes síťový TAP s hardwarovým časem, takže je lze vzorek po vzorku srovnat s enkodéry kol.
+Struktura: motivace → princip a model → metody odhadu posunu (korelace, subpixel, gradientní metoda) → měřítko, náklon a rozpočet chyb → sestava a první data → kinematika a fúze s IMU → srovnání A × B → metodika a výsledky.</aside>
+</section>

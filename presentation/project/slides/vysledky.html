@@ -1,0 +1,23 @@
+<section id="vysledky">
+<p class="eyebrow">Výsledky · doplníme po měření</p>
+<h2>Optical flow proti enkodérům</h2>
+<div class="row" style="gap:48px;align-items:flex-start">
+<div class="ph" style="width:760px;height:560px">
+<p>[vx, vy, ω z A, A+IMU, B<br>vs. enkodéry v čase]</p>
+</div>
+<div style="width:856px;display:flex;flex-direction:column;gap:32px">
+<table style="font-size:24px">
+<tr class="head"><th style="width:28%">Zdroj</th><th style="width:18%">RMS vx</th><th style="width:18%">RMS vy</th><th style="width:18%">měřítko s</th><th style="width:18%">latence</th></tr>
+<tr class="band"><td>A</td><td>[__]</td><td>[__]</td><td>[__]</td><td>[__] ms</td></tr>
+<tr><td>A + IMU</td><td>[__]</td><td>[__]</td><td>[__]</td><td>[__] ms</td></tr>
+<tr class="band"><td>B</td><td>[__]</td><td>[__]</td><td>[__]</td><td>[__] ms</td></tr>
+</table>
+<div class="ph" style="height:240px">
+<p>[dostupnost q ≥ q_min a drift<br>polohy podle povrchu]</p>
+</div>
+</div>
+</div>
+<div class="foot"><p>RMS v mm/s · Záznam: [název, datum]</p><p class="pg"></p></div>
+<aside>Výsledky doplníme po měření. Vlevo časový průběh vx, vy a ω z variant A, A + IMU a B proti enkodérům – ideálně detail rozjezdu, otáčení a přejezdu prahu. Tabulka: RMS v mm/s pro vx a vy, měřítko s z regrese (ideálně 1,000) a latence z křížové korelace. Dole dostupnost (podíl času s platným měřením) podle povrchu a drift polohy na uzavřené trajektorii.
+Při prezentaci komentovat hlavně: zda B potvrzuje lepší výsledek z testů na stole, jak velká je chyba měřítka po kalibraci, co udělal přejezd prahu a jak pomohla IMU u varianty A.</aside>
+</section>
