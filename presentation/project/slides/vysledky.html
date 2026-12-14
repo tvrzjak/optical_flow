@@ -1,23 +1,36 @@
 <section id="vysledky">
-<p class="eyebrow">Výsledky · doplníme po měření</p>
-<h2>Optical flow proti enkodérům</h2>
-<div class="row" style="gap:48px;align-items:flex-start">
-<div class="ph" style="width:760px;height:560px">
-<p>[vx, vy, ω z A, A+IMU, B<br>vs. enkodéry v čase]</p>
+<p class="eyebrow">První výsledky na AGV · senzor B (SparkFun OTOS)</p>
+<h2>OTOS sleduje enkodéry, šum roste při jízdě</h2>
+<div class="row" style="gap:40px;align-items:flex-start">
+<div class="card fade" style="--i:0;padding:12px;width:1024px">
+<img src="../../../docs/otos_detail.png" alt="Graf vx, vy a ω v čase: OTOS (100 Hz, kalibrovaný) proti enkodérům kol během jízdy vpřed 0,5 m/s, bokem 0,53 m/s a otáčení 0,46 rad/s" style="width:1000px;height:596px;object-fit:contain;border-radius:10px">
 </div>
-<div style="width:856px;display:flex;flex-direction:column;gap:32px">
-<table style="font-size:24px">
-<tr class="head"><th style="width:28%">Zdroj</th><th style="width:18%">RMS vx</th><th style="width:18%">RMS vy</th><th style="width:18%">měřítko s</th><th style="width:18%">latence</th></tr>
-<tr class="band"><td>A</td><td>[__]</td><td>[__]</td><td>[__]</td><td>[__] ms</td></tr>
-<tr><td>A + IMU</td><td>[__]</td><td>[__]</td><td>[__]</td><td>[__] ms</td></tr>
-<tr class="band"><td>B</td><td>[__]</td><td>[__]</td><td>[__]</td><td>[__] ms</td></tr>
+<div style="width:600px;display:flex;flex-direction:column;gap:20px">
+<table class="rise" style="--i:1;font-size:24px">
+<tr class="head"><th style="width:46%">RMS chyba</th><th style="width:18%">vx</th><th style="width:18%">vy</th><th style="width:18%">ω</th></tr>
+<tr class="band"><td>OTOS, měřítko 1</td><td>29</td><td>30</td><td>16</td></tr>
+<tr><td><b>OTOS, kalibr.</b></td><td><b>17</b></td><td><b>21</b></td><td><b>17</b></td></tr>
+<tr class="band"><td>lidar (BLUE S3)</td><td>12</td><td>13</td><td>15</td></tr>
 </table>
-<div class="ph" style="height:240px">
-<p>[dostupnost q ≥ q_min a drift<br>polohy podle povrchu]</p>
+<div class="rise" style="--i:2">
+<p class="lab">MĚŘÍTKO</p>
+<p class="muted">OTOS ukazuje o 9–11 % méně (k = 1,12 / 1,10), natočení 0,75°. Odpovídá výšce nad podlahou.</p>
+</div>
+<div class="rise" style="--i:3">
+<p class="lab">ZPOŽDĚNÍ · 16 ms</p>
+<p class="small">Doba od skutečného pohybu do chvíle, kdy je hodnota k dispozici v PC (lidar ~120 ms).</p>
+</div>
+<div class="rise" style="--i:4">
+<p class="lab">DOSTUPNOST · 99,98 %</p>
+<p class="small">Podíl vzorků, které senzor sám hlásí jako platné – bez varování sledování, náklonu a chyby čipu.</p>
 </div>
 </div>
 </div>
-<div class="foot"><p>RMS v mm/s · Záznam: [název, datum]</p><p class="pg"></p></div>
-<aside>Výsledky doplníme po měření. Vlevo časový průběh vx, vy a ω z variant A, A + IMU a B proti enkodérům – ideálně detail rozjezdu, otáčení a přejezdu prahu. Tabulka: RMS v mm/s pro vx a vy, měřítko s z regrese (ideálně 1,000) a latence z křížové korelace. Dole dostupnost (podíl času s platným měřením) podle povrchu a drift polohy na uzavřené trajektorii.
-Při prezentaci komentovat hlavně: zda B potvrzuje lepší výsledek z testů na stole, jak velká je chyba měřítka po kalibraci, co udělal přejezd prahu a jak pomohla IMU u varianty A.</aside>
+<div class="foot"><p>RMS v mm/s, ω v mrad/s · Vejprnice 9. 12. 2026, 155 s, 26,6 m · kalibrace fitem na tentýž záznam</p><p class="pg"></p></div>
+<aside>První výsledky ze záznamu na AGV (Vejprnice, 9. 12. 2026, 155 s, 26,6 m). Senzor B, SparkFun OTOS, 14 cm před předkem vozidla, čten 100 Hz; reference jsou enkodéry kol přes PROFINET, vše se společným HW časem z TAPu. Senzor A (MTF-01P) v tomto záznamu data neposílal.
+Graf: výřez 36 s – jízda vpřed 0,5 m/s, jízda bokem 0,53 m/s a otáčení na místě 0,46 rad/s. Červeně OTOS po kalibraci, černě enkodéry. Tvar sedí včetně rozjezdů a doběhů; při plné rychlosti je vidět šum a krátké propady (další slide).
+Tabulka: RMS rozdílu proti enkodérům v mm/s (ω v mrad/s), nevyhlazené 100Hz vzorky. „Měřítko 1“ = jen osy a poloha senzoru; „kalibr.“ = natočení, měřítko v x a y, měřítko ω, časový posun a poloha senzoru (rameno 0,60 m, z otáčení) nafitované na enkodéry téhož záznamu – je to tedy horní mez, ne nezávislé ověření. Při otáčení na místě má OTOS navíc systematický posun vy ~22 mm/s při 0,46 rad/s pro oba směry otáčení (lidar ho nemá); kalibrace ho odečítá, příčinu ještě nevíme. Lidar (RSL200, multi-scan BLUE S3) pro srovnání ve stejném záznamu.
+Měřítko: OTOS dává o ~11 % menší rychlost, stejně v obou osách – typicky výška nad podlahou / povrch. Kalibrace k na konkrétní podlahu je tedy nutná (SparkFun udává 3–5 % před kalibrací, my máme 11 %). ω z vnitřního gyra sedí (měřítko 0,98).
+Zpoždění: OTOS je k dispozici ~16 ms po pohybu, lidarové metody ~100–125 ms – optický senzor je výrazně rychlejší.
+Dostupnost: podíl vzorků, které OTOS sám označí jako platné. Modul ve stavovém bajtu hlásí varování optického sledování (obraz nesleduje), náklon a chybu čipu; vzorek s kterýmkoli z nich bereme jako neplatný. Varování sledování bylo jen v 0,02 % vzorků, náklon ani chyba čipu nikdy, žádný paket se neztratil. Neříká to ale nic o přesnosti – platný vzorek může být pořád zatížený šumem z vibrací.</aside>
 </section>

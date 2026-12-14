@@ -1,0 +1,16 @@
+<section id="scenar">
+<p class="eyebrow">Celá jízda · cyklický scénář 155 s, 26,6 m</p>
+<h2>Jízdní scénář a integrovaná dráha</h2>
+<div class="row" style="gap:32px;align-items:flex-start">
+<div class="card fade" style="--i:0;padding:10px;width:1020px">
+<img src="../../../docs/otos_jizda.png" alt="Graf vx, vy a ω za celých 155 s: OTOS proti enkodérům, pozadí barevně podle fáze jízdy – otáčení na místě, jízda vpřed a vzad, jízda bokem, dvakrát opakovaný cyklus" style="width:1000px;height:589px;object-fit:contain;border-radius:8px">
+</div>
+<div class="card fade" style="--i:1;padding:10px;width:520px">
+<img src="../../../docs/otos_draha.png" alt="Dráha v rovině x–y integrovaná z enkodérů, z lidaru (map KF) a z OTOS; konec od startu: enkodéry 0,18 m, lidar 0,04 m, OTOS 1,04 m" style="width:500px;height:589px;object-fit:contain;border-radius:8px">
+</div>
+</div>
+<div class="foot"><p>Vejprnice 9. 12. 2026 · dráha = integrace rychlosti bez korekcí, start v počátku</p><p class="pg"></p></div>
+<aside>Celý záznam, 155 s a 26,6 m. Scénář se dvakrát opakuje: otáčení na místě (0,46 rad/s), jízda 4 m vpřed nebo vzad (0,5 m/s), jízda bokem 2,6 m (0,53 m/s), otáčení opačným směrem, jízda bokem zpět a vzad do startu. Barevné pozadí ukazuje fáze, určené automaticky z enkodérů.
+Vlevo: OTOS (červeně) sleduje enkodéry (černě) ve všech fázích, včetně rozjezdů a doběhů. Šum je největší při plné rychlosti vpřed a bokem (vibrace, předchozí slide) a při otáčení.
+Vpravo: dráha integrovaná z rychlostí, bez jakékoli korekce. AGV se fyzicky vrátilo na start. Lidar (map KF) končí 4 cm od startu, enkodéry 18 cm (prokluz mecanum kol), OTOS 1,04 m, tedy asi 4 % dráhy. Chyba OTOS roste skokově s každým cyklem (y se posune o 0,3–0,5 m) – vzniká hlavně kolem otáčení na místě a v natočení během dlouhých jízd. Pro polohu by OTOS potřeboval korekci natočení (gyro / lidar) a lépe kalibrované otáčení.</aside>
+</section>

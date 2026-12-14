@@ -25,14 +25,20 @@
     "naklon",
     "chyby",
     "sestava",
+    "montaz",
     "senzory",
     "test",
     "filtrace",
     "imu",
     "fuze",
-    "verdikt",
     "plan",
+    "vysledky_a",
+    "scenar_a",
     "vysledky",
+    "scenar",
+    "vibrace",
+    "srovnani",
+    "verdikt",
     "zaver"
   ],
   "sections": {
@@ -45,11 +51,11 @@
       "start": "sestava"
     },
     "s3": {
-      "description": "Kinematika podvozku, fúze s IMU a srovnání A × B.",
+      "description": "Kinematika podvozku a fúze s IMU.",
       "start": "imu"
     },
     "s4": {
-      "description": "Metodika měření proti enkodérům, výsledky a závěr.",
+      "description": "Měření na AGV: výsledky A (MTF-01P), pak B (OTOS), vibrace, srovnání A × B a závěr.",
       "start": "plan"
     }
   },

@@ -1,24 +1,55 @@
 <section id="filtrace">
 <p class="eyebrow">Zpracování signálu · senzor A</p>
-<h2>Filtrační řetězec na RPi</h2>
-<table class="rise" style="--i:0;font-size:24px">
-<tr class="head"><th style="width:5%">#</th><th style="width:20%">Krok</th><th style="width:47%">Pravidlo</th><th style="width:28%">Parametry</th></tr>
-<tr class="band"><td>1</td><td>Gating</td><td>q &lt; q_min → vzorek zahozen, drží se poslední platný</td><td>q_min = 30</td></tr>
-<tr><td>2</td><td>Hampel</td><td>|x − med| &gt; k · 1,4826 · MAD → x := med; historie ze surových dat</td><td>okno 11, k = 5</td></tr>
-<tr class="band"><td>3</td><td>Medián + EMA</td><td>y = α·x + (1 − α)·y₋₁</td><td>okno 7, α = 0,35</td></tr>
-<tr><td>4</td><td>Měřítko</td><td>v = y · h_lock; h_lock přepne až po potvrzené změně</td><td>práh 2 cm, 0,3 s</td></tr>
-<tr class="band"><td>5</td><td>ZUPT</td><td>RMS(v) &lt; práh → v := 0, bias += β·(raw − bias)</td><td>okno 20, 2,5 cm/s, β = 0,01</td></tr>
-<tr><td>6</td><td>Pojistka biasu</td><td>doučování jen při |raw| &lt; gate (rozjezd z klidu)</td><td>gate = 8 raw</td></tr>
-<tr class="band"><td>7</td><td>Časování</td><td>Δt z časové značky senzoru (time_ms), ne z hodin hostitele</td><td>—</td></tr>
-</table>
-<div class="foot"><p>estimator.py, výchozí Config · ZUPT přes RMS, ne σ (konstantní rychlost ≠ klid)</p><p class="pg"></p></div>
-<aside>Filtrační řetězec senzoru A v estimator.py, parametry jsou výchozí hodnoty z Config.
-1) Gating: vzorek s flow_quality pod 30 do filtru vůbec nepustíme, drží se poslední platná hodnota. Prahujeme jen kvalitou flow.
-2) Hampel filtr: klouzavý medián a MAD v okně 11; vzorek dál než k = 5 robustních směrodatných odchylek (1,4826·MAD) se nahradí mediánem. Odliší jednorázový výpadek od trvalé změny. Důležitý detail: do historie se ukládají surové hodnoty, ne opravené – jinak by filtr při trvalé změně (skutečný rozjezd) „oslepl“ a změnu by nikdy nepustil.
-3) Medián v okně 7 a EMA s α = 0,35 – doladění šumu za cenu zpoždění: EMA s α = 0,35 při 100 Hz má časovou konstantu asi 23 ms.
-4) Měřítko: rychlost = filtrovaný flow × zamčená výška. Zámek přepne, až když se kandidátní výška liší o víc než 2 cm po dobu 0,3 s – krátké hrboly výšku nezmění.
-5) ZUPT: klid detekujeme z RMS rychlosti v okně 20 vzorků pod 2,5 cm/s. RMS, ne směrodatná odchylka – ta by při jízdě konstantní rychlostí byla nulová a mylně hlásila klid. V klidu je výstup 0 a pomalu (β = 0,01) doučujeme nulový bod – kompenzace teplotního a světelného driftu.
-6) Pojistka: bias se doučuje jen při malém okamžitém surovém vzorku (gate 8 jednotek), aby se při rozjezdu z klidu nezkazil dřív, než ZUPT okno rozjezd rozpozná.
-7) Δt bereme z časové značky senzoru (time_ms), ne z hodin RPi – odstraní jitter OS, vláken a UDP.
+<h2>Co řeší který krok filtru</h2>
+<div class="rise" style="--i:0;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:24px">
+<div class="card" style="padding:24px 28px">
+<p class="num">1 · GATING KVALITY</p>
+<p class="body"><b style="color:#231C1A">Řeší:</b> tmavý nebo rozmazaný obraz.</p>
+<p class="body">q &lt; 30 → vzorek zahodit, drží se poslední platný.</p>
+</div>
+<div class="card" style="padding:24px 28px">
+<p class="num">2 · HAMPEL</p>
+<p class="body"><b style="color:#231C1A">Řeší:</b> jednotlivé špičky.</p>
+<p class="body">Dál než 5 robustních σ od mediánu (okno 11) → medián.</p>
+</div>
+<div class="card" style="padding:24px 28px">
+<p class="num">3 · MEDIÁN + EMA</p>
+<p class="body"><b style="color:#231C1A">Řeší:</b> běžný šum.</p>
+<p class="body">Medián 7 vzorků, EMA α = 0,35 (zpoždění ~23 ms).</p>
+</div>
+<div class="card" style="padding:24px 28px">
+<p class="num">4 · ZÁMEK VÝŠKY</p>
+<p class="body"><b style="color:#231C1A">Řeší:</b> skákající ToF (±1 cm).</p>
+<p class="body">v = tok · h_lock; přepne až po změně &gt; 2 cm trvající 0,3 s.</p>
+</div>
+<div class="card" style="padding:24px 28px">
+<p class="num">5 · ZUPT</p>
+<p class="body"><b style="color:#231C1A">Řeší:</b> drift dráhy v klidu.</p>
+<p class="body">RMS(v) za 20 vzorků &lt; 2,5 cm/s → v = 0.</p>
+</div>
+<div class="card" style="padding:24px 28px">
+<p class="num">6 · DOUČOVÁNÍ NULY</p>
+<p class="body"><b style="color:#231C1A">Řeší:</b> teplotní a světelný drift.</p>
+<p class="body">V klidu bias += 0,01·(raw − bias), jen když |raw| &lt; 8.</p>
+</div>
+<div class="card" style="padding:24px 28px">
+<p class="num">7 · ČAS SENZORU</p>
+<p class="body"><b style="color:#231C1A">Řeší:</b> jitter RPi a sítě.</p>
+<p class="body">Δt z časové značky senzoru (time_ms).</p>
+</div>
+<div class="card" style="padding:24px 28px;background:#231C1A;border-color:#231C1A">
+<p class="num" style="color:#F6A22B">VÝSTUP</p>
+<p class="body" style="color:#F7F2EF">vx, vy [m/s] 100 Hz + příznak klidu → UDP do sítě.</p>
+</div>
+</div>
+<div class="foot"><p>estimator.py, výchozí Config · pořadí = pořadí zpracování jednoho vzorku</p><p class="pg"></p></div>
+<aside>Filtrační řetězec senzoru A v estimator.py; každá karta říká, jaký problém krok řeší a jak. Parametry jsou výchozí hodnoty z Config.
+1) Gating: vzorek s flow_quality pod 30 do filtru vůbec nepustíme, drží se poslední platná hodnota. Řeší situace, kdy senzor nevidí texturu (tma, rozmazání).
+2) Hampel filtr: klouzavý medián a MAD v okně 11; vzorek dál než k = 5 robustních směrodatných odchylek (1,4826·MAD) se nahradí mediánem. Odstraní jednorázové špičky, ale pustí trvalou změnu – do historie se ukládají surové hodnoty, ne opravené, jinak by filtr při skutečném rozjezdu „oslepl“.
+3) Medián v okně 7 a EMA s α = 0,35 – doladění běžného šumu za cenu zpoždění asi 23 ms při 100 Hz.
+4) Zámek výšky: rychlost = filtrovaný tok × zamčená výška. ToF dálkoměr skáče mezi hladinami (±1 cm), zámek přepne, až když se kandidátní výška liší o víc než 2 cm po dobu 0,3 s – krátké hrboly výšku nezmění.
+5) ZUPT: klid poznáme z RMS rychlosti v okně 20 vzorků pod 2,5 cm/s, výstup je pak přesně 0 – integrovaná dráha v klidu nedriftuje. RMS, ne směrodatná odchylka: ta by při jízdě konstantní rychlostí byla nulová a mylně hlásila klid.
+6) Doučování nuly: v klidu pomalu (β = 0,01) doučujeme nulový bod – kompenzace teplotního a světelného driftu. Jen když je i okamžitý surový vzorek malý (pod 8 jednotek), aby se bias nezkazil při rozjezdu z klidu dřív, než ZUPT okno rozjezd pozná.
+7) Δt z časové značky senzoru, ne z hodin RPi – odstraní jitter operačního systému a sítě.
 Řetězec je heuristický; v cílové fúzi (EKF) přejde část funkcí do modelu (gating, ZUPT jako měření).</aside>
 </section>

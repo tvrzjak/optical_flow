@@ -19,7 +19,7 @@ Služba `otos-forward` po startu RPi sama posílá pakety jako broadcast podsít
 `otos`, v rigu `"udp_port": 12347`) → `<out>/otos/otos.csv` (rychlost, ω, zrychlení v rámci senzoru,
 σ, poloha OTOS, status; čas RPi namapovaný na HW čas TAPu) a `meta.json`.
 
-Instalace (jednou, už provedeno 11/2026):
+Instalace (jednou, viz i kap. 2 hlavního README):
 ```bash
 sudo bash ~/of_sensor/mtf-01p/scripts/setup_otos_service.sh      # [IP:PORT]
 journalctl -u otos-forward -b                                    # log služby

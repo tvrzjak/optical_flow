@@ -1,0 +1,26 @@
+<section id="srovnani">
+<p class="eyebrow">Srovnání A × B na AGV</p>
+<h2>OTOS má 3–5× menší chybu a žádné výpadky</h2>
+<div class="card fade" style="--i:0;padding:12px;width:1264px;align-self:center">
+<img src="../../../docs/srovnani_ab.png" alt="Sloupcové grafy chyby proti žádané rychlosti z PLC podle druhu pohybu: RMSE vx a vy pro MTF-01P a OTOS, a podíl výpadků při rychlosti nad 0,2 m/s – MTF-01P 15 % vpřed a 45 % bokem, OTOS 0 %" style="width:1240px;height:434px;object-fit:contain;border-radius:10px">
+</div>
+<div class="row" style="margin-top:24px">
+<div class="card rise" style="--i:1;width:533px;padding:20px 28px">
+<p class="num">VPŘED / VZAD · RMSE vx</p>
+<p class="body">A 110 mm/s · <b style="color:#231C1A">B 37 mm/s</b></p>
+</div>
+<div class="card rise" style="--i:2;width:533px;padding:20px 28px">
+<p class="num">BOKEM · RMSE vy</p>
+<p class="body">A 241 mm/s · <b style="color:#231C1A">B 45 mm/s</b></p>
+</div>
+<div class="card rise" style="--i:3;width:533px;padding:20px 28px">
+<p class="num">VÝPADKY PŘI |v| &gt; 0,2 m/s</p>
+<p class="body">A 15 % / 45 % · <b style="color:#231C1A">B 0 %</b></p>
+</div>
+</div>
+<div class="foot"><p>Reference: žádaná rychlost z PLC · výpadek = senzor ukazuje méně než ½ skutečné rychlosti</p><p class="pg"></p></div>
+<aside>Přímé srovnání obou senzorů proti stejné referenci (žádaná rychlost z PLC), rozdělené podle druhu pohybu.
+Při jízdě vpřed a vzad má MTF-01P RMSE vx 110 mm/s, OTOS 37 mm/s. Při jízdě bokem je rozdíl největší: 241 vs. 45 mm/s. Při otáčení a stání jsou oba senzory blízko sebe (do ~30 mm/s). Černé čárky jsou mediány absolutní chyby – u A je medián výrazně pod RMSE, tedy chybu A tvoří hlavně výpadky, ne běžný šum.
+Vpravo podíl výpadků (senzor ukazuje méně než polovinu skutečné rychlosti) při rychlosti nad 0,2 m/s: MTF-01P 15 % vpřed a 45 % bokem, OTOS ani jeden vzorek.
+Čísla OTOS jsou tu proti žádané rychlosti z PLC, proto jsou vyšší než proti enkodérům na předchozích slidech (17 / 21 mm/s) – žádaná rychlost nezahrnuje zpoždění a dynamiku pohonů.</aside>
+</section>

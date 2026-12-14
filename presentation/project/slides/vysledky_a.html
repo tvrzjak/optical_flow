@@ -1,0 +1,30 @@
+<section id="vysledky_a">
+<p class="eyebrow">První výsledky na AGV · senzor A (MTF-01P)</p>
+<h2>MTF-01P při plné rychlosti ztrácí sledování</h2>
+<div class="row" style="gap:40px;align-items:flex-start">
+<div class="card fade" style="--i:0;padding:12px;width:1024px">
+<img src="../../../docs/mtf_detail.png" alt="Graf vx, vy a ω v čase: MTF-01P (100 Hz, kalibrovaný, s gyrem) proti žádané rychlosti z PLC; při plné rychlosti vpřed a bokem časté propady rychlosti k nule" style="width:1000px;height:560px;object-fit:contain;border-radius:10px">
+</div>
+<div style="width:600px;display:flex;flex-direction:column;gap:32px">
+<div class="rise" style="--i:1">
+<p class="lab">VÝPADKY</p>
+<p class="muted">Při 0,5 m/s senzor na desetiny sekundy ukáže skoro nulu: 15 % vzorků vpřed, 45 % bokem.</p>
+<p class="small" style="margin-top:8px">Výpadek = senzor ukazuje méně než ½ skutečné rychlosti.</p>
+</div>
+<div class="rise" style="--i:2">
+<p class="lab">POMALÁ JÍZDA A STÁNÍ</p>
+<p class="muted">Rozjezdy, doběhy a stání sedí; mimo výpadky je šum přijatelný.</p>
+</div>
+<div class="rise" style="--i:3">
+<p class="lab">ROTACE Z GYRA</p>
+<p class="muted">ω z IMU stanice sleduje referenci i při otáčení na místě.</p>
+</div>
+</div>
+</div>
+<div class="foot"><p>Reference: žádaná rychlost z PLC · výřez 36 s ze stejného cyklického scénáře</p><p class="pg"></p></div>
+<aside>Senzor A, MTF-01P (PMW3901 + ToF dálkoměr), na stejném AGV a ve stejném cyklickém scénáři. Červeně MTF-01P po kalibraci, rotace z gyra IMU stanice; černě reference – žádaná rychlost z PLC.
+Hlavní problém jsou výpadky: při plné rychlosti (0,5 m/s vpřed, 0,53 m/s bokem) rychlost opakovaně spadne na zlomek skutečné hodnoty nebo k nule a po desetinách sekundy se vrátí. Při |v| > 0,2 m/s je takových vzorků 15 % ve směru jízdy vpřed a 45 % při jízdě bokem.
+Pravděpodobná příčina [ODHAD]: ztráta sledování textury – PMW3901 nemá vlastní osvětlení, pod podvozkem je stín a při vyšší úhlové rychlosti obrazu (v/h) se obraz rozmaže. Vibrace mecanum kol k tomu přidávají kmitání výšky, které se u A navíc promítá přes ToF dálkoměr.
+Mimo výpadky – rozjezdy, doběhy, pomalá jízda a stání – senzor sleduje referenci s přijatelným šumem. Rotace se bere z gyra IMU stanice a sedí.
+Začínáme horším senzorem; nízký senzor OTOS následuje na dalších slidech.</aside>
+</section>

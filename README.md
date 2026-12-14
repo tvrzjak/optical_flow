@@ -1,67 +1,185 @@
-# odometrický modul pro AGV
+# Optická odometrie pro AGV (MTF-01P a SparkFun OTOS)
 
+## 1. Účel a stav
 
+Repozitář obsahuje software pro dva optické senzory rychlosti AGV připojené k Raspberry Pi:
 
-## 1. Účel
+- **senzor A – MTF-01P** (optický flow PMW3901 + ToF dálkoměr, UART): vlastní filtrační řetězec
+  (`estimator.py`), kalibrační nástroj a přeposílání syrových rámců do sítě;
+- **senzor B – SparkFun OTOS** (optický flow PAA5160E1 s vlastním laserovým osvětlením + IMU
+  LSM6DSO, I2C, složka `otos/`): fúze flow a IMU je uvnitř modulu, RPi data jen čte a posílá do sítě.
 
-Modul odhaduje rychlost podvozku ve dvou osách (Vx, Vy) z optického flow
-senzoru s integrovaným laserovým dálkoměrem. Výška senzoru nad podlahou je
-u AGV považována za přibližně konstantní (mění se skokově jen při najetí
-na překážku/nerovnost). Výstup je určen jako jeden ze vstupů budoucí
-fúze s IMU (heading, kompenzace zrychlení) – sám o sobě neřeší rotaci
-podvozku.
+Po zapnutí RPi oba senzory samy vysílají 100 Hz UDP broadcast, který se zaznamená síťovým TAPem
+nebo Wiresharkem spolu s ostatními daty vozidla (kap. 4). Princip měření a matematika jsou v kap. 9
+a v prezentaci (`presentation/`), záznam testů na AGV v kap. 10.
 
-Vedle něj je v repozitáři druhý senzor **SparkFun OTOS** (složka `otos/`), který měří
-nízko nad podlahou a fúzi s IMU dělá sám uvnitř modulu. Princip obou senzorů a jejich srovnání
-popisuje kap. 12, výsledky z AGV kap. 13.
+**Hlavní výsledky (AGV s mecanum koly, jízdy do 0,53 m/s, kap. 10):**
+
+| | A: MTF-01P | B: SparkFun OTOS |
+|---|---|---|
+| RMSE jízda vpřed / bokem (proti žádané rychlosti PLC) | 110 / 241 mm/s | **37 / 45 mm/s** |
+| výpadky při \|v\| > 0,2 m/s (méně než ½ skutečné rychlosti) | 15 % vpřed, 45 % bokem | **0 %** |
+| RMSE vx / vy / ω proti enkodérům kol, po kalibraci | – | **17 / 21 mm/s, 17 mrad/s** |
+| průměrná relativní odchylka rychlosti při \|v\| > 0,2 m/s | – | **7,1 %** (medián 5,6 %) |
+| zpoždění | – | ~16–20 ms |
+
+OTOS dává použitelnou rychlost bez výpadků; MTF-01P při plné rychlosti ztrácí sledování a v této
+podobě pro AGV použitelný není.
 
 ![](./docs/4.png)
 
-## 2. Hardware a připojení
+## 2. Hardware a příprava Raspberry Pi
 
 | | senzor A: MTF-01P | senzor B: SparkFun OTOS |
 |---|---|---|
 | čip optického flow | PixArt PMW3901 | PixArt PAA5160E1 |
-| výška | ToF dálkoměr v modulu, ≥ 8 cm | pevná, 10–27 mm, vlastní laserové osvětlení |
+| výška nad podlahou | měří ToF dálkoměr v modulu, ≥ 8 cm | pevná, 10–27 mm, vlastní laserové osvětlení |
 | IMU | ne (externí IMU) | LSM6DSO v modulu, fúze uvnitř |
 | rozhraní na RPi | UART `/dev/ttyAMA0`, 115200 Bd (skupina `dialout`) | I2C-1, adresa 0x17 (skupina `i2c`) |
-| výstup do sítě | `of-forward` → `192.168.20.255:12346` | `otos-forward` → `192.168.20.255:12347` |
+| služba po startu | `of-forward` → `192.168.20.255:12346` | `otos-forward` → `192.168.20.255:12347` |
 
-**Příprava čisté karty (RPi OS Lite, Raspberry Pi 4):**
+**Zapojení:** MTF-01P TX → pin 10 (RX), RX → pin 8 (TX), napájení a GND; OTOS 3V3 → pin 1,
+SDA → pin 3, SCL → pin 5, GND → pin 6.
+
+**Příprava čisté karty** (RPi OS Lite, ověřeno na Raspberry Pi 4 s Debianem 13). Kód leží na RPi
+v `~/of_sensor/mtf-01p` (kopie tohoto repozitáře):
 
 ```bash
 sudo raspi-config nonint do_i2c 0             # I2C
-sudo raspi-config nonint do_serial_cons 1     # bez sériové konzole
+sudo raspi-config nonint do_serial_cons 1     # bez sériové konzole na UARTu
 sudo raspi-config nonint do_serial_hw 0       # UART zapnutý
 echo dtoverlay=disable-bt | sudo tee -a /boot/firmware/config.txt              # RPi 4: PL011 (ttyAMA0) na GPIO14/15 místo Bluetooth
 echo dtparam=i2c_arm_baudrate=400000 | sudo tee -a /boot/firmware/config.txt   # OTOS plných 100 Hz
 sudo systemctl disable hciuart
 sudo apt install python3-serial python3-smbus i2c-tools
-sudo bash scripts/setup_logging_service.sh    # MTF-01P, kap. 9
-sudo bash scripts/setup_otos_service.sh       # OTOS, otos/README.md
+sudo apt install python3-numpy python3-matplotlib    # jen pro sensor_node.py / calibration_tool.py na RPi
+sudo bash scripts/setup_logging_service.sh    # služba of-forward (MTF-01P) + eth0 drží IP bez linky
+sudo bash scripts/setup_otos_service.sh       # služba otos-forward (OTOS)
 sudo reboot
 ```
 
 Na RPi 5 je `/dev/ttyAMA0` na GPIO14/15 už ve výchozím stavu, `disable-bt` tam není potřeba.
-Zapojení MTF-01P: TX senzoru → pin 10 (RX), RX senzoru → pin 8 (TX), OTOS na piny 1/3/5/6 (3V3, SDA, SCL, GND).
+`eth0` musí mít statickou IP (na AGV `192.168.20.33/24`): buď při instalaci systému, nebo
+`sudo bash scripts/setup_eth0_static.sh 192.168.20.33/24` (kap. 5). Ověření: `i2cdetect -y 1`
+ukáže adresu `17`, `ls -l /dev/serial0` ukazuje na `ttyAMA0`.
 
-## 3. Přehled modulů
+## 3. Přehled souborů
 
 | Soubor | Účel |
 |---|---|
 | `mtf01_link.py` | Parser rámců Micolink (stavový automat + dekódování payloadu). |
-| `estimator.py` | Filtrace, kalibrace, ZUPT, výpočet Vx/Vy/výšky a trajektorie. |
+| `estimator.py` | MTF-01P: filtrace, kalibrace, ZUPT, výpočet Vx/Vy/výšky a trajektorie. |
 | `calib_store.py` | Perzistence kalibrace do `calibration.json`. |
-| `sensor_node.py` | Produkční headless proces: UART → filtrace → UDP (JSON). |
-| `raw_forwarder.py` | Přeposílá syrové Micolink rámce přes UDP (pro vzdálené ladění). |
-| `calibration_tool.py` | Grafický kalibrační a diagnostický nástroj (matplotlib). |
-| `example_listener.py` | Referenční UDP klient (příjem a parsování výstupu). |
-| `otos/` | SparkFun OTOS (PAA5160E1 + IMU) na I2C: forwarder do sítě (služba `otos-forward`), prohlížeč, viz `otos/README.md`. |
-| `presentation/` | Zdroj prezentace (princip optického flow, matematika, srovnání senzorů), slidy jako HTML. |
+| `sensor_node.py` | MTF-01P headless: UART → filtrace → UDP (JSON s rychlostí). |
+| `raw_forwarder.py` | MTF-01P: syrové Micolink rámce → UDP (běží jako služba `of-forward`). |
+| `calibration_tool.py` | MTF-01P: grafický kalibrační a diagnostický nástroj (matplotlib). |
+| `example_listener.py` | Referenční UDP klient pro výstup `sensor_node.py`. |
+| `mtfctl.sh`, `mtf_shell.py` | Spouštěč nástrojů MTF-01P (z SSH, resp. menu telnetu). |
+| `otos/` | SparkFun OTOS: forwarder (služba `otos-forward`), protokol paketu, živý prohlížeč – `otos/README.md`. |
+| `scripts/` | Instalace služeb, statické IP a telnetu. |
+| `presentation/` | Prezentace (princip, matematika, srovnání senzorů, výsledky), slidy jako HTML. |
+| `docs/` | Obrázky do README. |
 
+## 4. Jak se co spouští
 
+### Po zapnutí RPi (provoz, záznam dat)
 
-## 4. Algoritmus filtrování (`estimator.py`)
+Nic se nespouští ručně. Po startu (~30–40 s) běží obě služby a posílají broadcast do podsítě:
+
+| služba | senzor | cíl | obsah |
+|---|---|---|---|
+| `of-forward` | MTF-01P | `192.168.20.255:12346` | syrové Micolink rámce, 100 Hz |
+| `otos-forward` | OTOS | `192.168.20.255:12347` | paket v2 (56 B): poloha, rychlost, zrychlení, σ, status, 100 Hz |
+
+- Záznam: Wireshark / dumpcap na PC nebo síťový TAP, filtr `udp.port in {12346 12347}`.
+  Broadcast nepotřebuje příjemce, RPi vysílá i zapojené jen do portu TAPu (`eth0` si drží IP i bez linky).
+- **OTOS kalibruje IMU při prvním startu služby po zapnutí** (~0,6 s) – AGV musí při zapnutí RPi stát.
+  Restart služby za jízdy kalibraci neopakuje.
+- Stav a log: `systemctl status of-forward otos-forward`, `journalctl -u otos-forward -b`.
+
+### Prohlížení na PC (služby mohou běžet)
+
+```bash
+python otos/otos_view.py                     # OTOS živě: rychlost, ω, zrychlení, trajektorie; tlačítka Reset / Kalibrace IMU
+python calibration_tool.py --udp-raw 12346   # MTF-01P živě ze syrových rámců of-forward (grafy, slidery filtru)
+```
+
+Na PC stačí `pip install numpy matplotlib pyserial`.
+
+### Ruční nástroje MTF-01P na RPi
+
+UART smí mít otevřený jen jeden proces, takže před nástroji, které čtou `/dev/ttyAMA0`, je potřeba
+službu zastavit (přes SSH, kap. 5):
+
+```bash
+cd ~/of_sensor/mtf-01p
+sudo systemctl stop of-forward
+./mtfctl.sh sensor --udp-target 192.168.20.2:12345     # filtrovaná rychlost jako JSON (kap. 8)
+./mtfctl.sh calib --height 15                          # kalibrační nástroj, potřebuje displej na RPi
+./mtfctl.sh forward --udp-target 192.168.20.2:12346    # syrové rámce na jiný cíl
+sudo systemctl start of-forward
+```
+
+Příjem výstupu `sensor_node.py` kdekoliv v síti: `python3 example_listener.py --port 12345`.
+
+### Ruční běh OTOS
+
+```bash
+sudo systemctl stop otos-forward
+python3 otos/otos_forwarder.py --rate 100 --calib always    # --udp-target IP:PORT, --calib auto|always|never
+sudo systemctl start otos-forward
+```
+
+## 5. Vzdálený přístup
+
+### SSH (výchozí)
+
+```bash
+ssh <uživatel>@192.168.20.33          # přes eth0; RPi může mít i Wi-Fi
+cd ~/of_sensor/mtf-01p
+```
+
+Přes SSH se dělá vše z kap. 4 (služby, ruční nástroje, aktualizace kódu).
+
+### Statická IP na `eth0`
+
+Na přímém spojení RPi–PC ani v TAPu není DHCP server; s "automatickou IP" by `eth0` po startu
+~45 s čekalo a zůstalo vypnuté. IP musí být statická – buď nastavená už v profilu NetworkManageru,
+nebo skriptem:
+
+```bash
+sudo bash scripts/setup_eth0_static.sh 192.168.20.33/24
+```
+
+Skript založí profil `eth0-static` (`ipv4.method: manual`) a konkurující profily pro `eth0` vypne.
+`setup_logging_service.sh` navíc nastaví `ignore-carrier`, aby `eth0` drželo IP i bez linky.
+
+### Telnet menu (volitelné, na současné kartě nenainstalované)
+
+Pro servis bez SSH klienta lze doinstalovat menu přes telnet, které po připojení rovnou nabídne
+zkrácené příkazy pro MTF-01P:
+
+```bash
+sudo bash scripts/setup_telnet.sh     # telnetd jako systemd socket, účet mtfop bez hesla, mtf_shell.py místo loginu
+telnet 192.168.20.33
+```
+
+| Příkaz | Ekvivalent | Poznámka |
+|---|---|---|
+| `sensor <ip:port> [výška_cm]` | `sensor_node.py --udp-target ... [--height ...]` | bez výšky auto-odhad ze senzoru |
+| `forward [ip:port]` | `raw_forwarder.py [--udp-target ...]` | |
+| `listen <port>` | `example_listener.py --port ...` | |
+| `calib [výška_cm]` | `calibration_tool.py --serial /dev/ttyAMA0 [--height ...]` | potřebuje displej |
+| `calib-remote <port>` | `calibration_tool.py --udp-raw ...` | |
+| `logging start\|stop\|status` | `systemctl … of-forward` | menu samo upozorní, když služba drží UART |
+| `help`, `exit` | – | |
+
+Menu ovládá jen MTF-01P (služba `otos-forward` se v něm neřídí). Telnet nemá autentizaci ani
+šifrování – kdokoli s přístupem na port 23 může spouštět uvedené nástroje s libovolnými cíli.
+Je určen jen pro přímé, fyzicky důvěryhodné servisní spojení; v síti s dalšími zařízeními omezit
+port 23 firewallem nebo telnet neinstalovat a používat SSH.
+
+## 6. MTF-01P: algoritmus filtrování (`estimator.py`)
 
 1. **Gating quality** – vzorek s `flow_quality < quality_min` se do filtru
    vůbec nepustí (drží se poslední platná hodnota). Prahuje se pouze podle
@@ -87,10 +205,9 @@ Zapojení MTF-01P: TX senzoru → pin 10 (RX), RX senzoru → pin 8 (TX), OTOS n
 6. **Trajektorie** – dead-reckoning integrací Vx/Vy v souřadnicích
    senzoru. `dt` se počítá z časového razítka senzoru (`time_ms`), ne
    z hodin hostitele – eliminuje jitter OS/vlákna/UDP přenosu.
+   Integrační chyba se resetuje pouze v okamžiku detekce stání.
 
-   Vždy zde bude přítomna integrační chyba, která se resetuje pouze v okamžiku detekce stání.
-
-## 5. Kalibrace
+## 7. MTF-01P: kalibrace
 
 Kalibrace měří v klidu:
 - `dist_offset` – korekci na zadanou referenční výšku (`--height`, výchozí 15 cm),
@@ -100,75 +217,36 @@ Postup:
 
 1. Senzor položit nehybně na referenční výšku nad podlahou (rovná deska,
    žádný pohyb, rovnoměrné osvětlení).
-2. Spustit `calibration_tool.py` (viz kap. 8). Po dobu kalibrace (výchozí
+2. Spustit `calibration_tool.py` (kap. 4). Po dobu kalibrace (výchozí
    300 vzorků ≈ 3 s) zobrazuje panel `KALIBRACE xx %`.
 
    ![](./docs/1.png)
 
 3. Po dokončení kalibrace ověřit v textovém panelu pod grafy:
-   - `bias=(x, y)` – v jednotkách raw flow, u klidného senzoru řádově
-     jednotky,
+   - `bias=(x, y)` – v jednotkách raw flow, u klidného senzoru řádově jednotky,
    - `dist_offset` – v cm,
-   - graf Vx/Vy drží nulu, graf výšky je stabilní kolem referenční
-     hodnoty.
-
+   - graf Vx/Vy drží nulu, graf výšky je stabilní kolem referenční hodnoty.
 4. Vyzkoušet reálný pohyb senzorem (posun v ose X, v ose Y, návrat do
-   klidu) a ověřit:
-   - že rychlost po pohybu klesne zpět na přesnou nulu (ZUPT),
-   - že trajektorie odpovídá směru pohybu (viz omezení v kap. 9).
-
-   ![](./docs/4.png)
-
+   klidu) a ověřit, že rychlost po pohybu klesne zpět na přesnou nulu (ZUPT)
+   a trajektorie odpovídá směru pohybu.
 5. Uložit kalibraci tlačítkem **„Uložit kalibraci“** → zapíše se do
    `calibration.json` vedle skriptů.
-6. Ověřit, že `sensor_node.py` startuje bez kalibrační fáze a rovnou
-   posílá data (viz kap. 7 – automatické načtení).
 
-Prahy filtru (`quality_min`, EMA alfy, Hampel k, práh klidu) lze doladit
-za běhu přes slidery a výsledek okamžitě sledovat v grafech – doporučeno
-provést při první instalaci na konkrétní podlahu/osvětlení.
+`sensor_node.py` i `calibration_tool.py` čtou a zapisují stejný `calibration.json`. Pokud existuje,
+`sensor_node.py` při startu kalibrační fázi přeskočí; novou kalibraci vynutí `--recalibrate`.
 
+Prahy filtru (`quality_min`, EMA alfy, Hampel k, práh klidu) lze doladit za běhu slidery –
+doporučeno při první instalaci na konkrétní podlahu a osvětlení.
 
-Pokud se hodnota kvality dostane pod stanovenou mez, přestane se rychlost brát jako relevantní. Dochází k tomu například při rychlém měnění naměřené výšky, kdy kamera zaznamenává rychlé změny v pixelech, ale pohyb je vlastně nulový:
+Pokud kvalita klesne pod mez, rychlost se přestane brát jako platná. Dochází k tomu například při
+rychlé změně naměřené výšky, kdy kamera vidí rychlé změny v pixelech, ale pohyb je nulový:
 
 ![](./docs/3.png)
 
-## 6. Automatické načtení kalibrace
+**OTOS** se kalibruje jinak: IMU automaticky po zapnutí (kap. 4), měřítko rychlosti a poloha
+senzoru vůči středu AGV proti referenci (enkodéry) při vyhodnocení – viz kap. 10.
 
-`sensor_node.py` i `calibration_tool.py` čtou/zapisují stejný soubor
-`calibration.json` umístěný vedle skriptů. Pokud soubor
-existuje, `sensor_node.py` jej při startu načte a kalibrační fázi
-přeskočí – naběhne rovnou do provozního režimu. Nová kalibrace se
-vynutí přepínačem `--recalibrate`.
-
-
-
-## 7. Použití nástrojů
-
-### Kalibrace / diagnostika (lokálně na RPi)
-```bash
-python3 calibration_tool.py --serial /dev/ttyAMA0 --height 15
-```
-
-### Kalibrace / diagnostika vzdáleně (jiný stroj v síti)
-```bash
-# na RPi:
-python3 raw_forwarder.py --udp-target 255.255.255.255:12346
-# na vzdáleném stroji:
-python3 calibration_tool.py --udp-raw 12346
-```
-
-### Provozní nasazení (jen výsledná rychlost přes Ethernet)
-```bash
-python3 sensor_node.py --udp-target 192.168.1.50:12345
-```
-
-### Příjem dat kdekoliv v síti
-```bash
-python3 example_listener.py --port 12345
-```
-
-## 8. Formát UDP výstupu (`sensor_node.py`)
+## 8. Formát UDP výstupu `sensor_node.py`
 
 Jeden JSON objekt na řádek (newline-terminated), UDP:
 
@@ -186,170 +264,9 @@ Jeden JSON objekt na řádek (newline-terminated), UDP:
 | `static` | příznak ZUPT (senzor vyhodnocen jako nehybný) |
 | `q` | `flow_quality` posledního vzorku [0–255] |
 
-## 9. Vzdálený přístup přes telnet
+Formát paketu OTOS je popsaný v `otos/README.md`.
 
-Po zapnutí RPi stačí
-připojit k PC, spustit `telnet <adresa-rpi>` a rovnou, bez jakékoliv
-výzvy k přihlášení, psát zkrácené příkazy typu `forward 192.168.20.2:12346`. Na pozadí běží
-jen logovací služba `of-forward` (viz níže), ostatní nástroje se spouštějí ručně a po Ctrl+C
-se lze vrátit zpět a spustit něco jiného.
-
-### Předpoklad: trvalá statická IP na `eth0`
-
-Telnet potřebuje, aby RPi mělo na rozhraní k PC (`eth0`) pořád stejnou
-adresu. Na přímém spojení RPi–PC (bez routeru) není žádný DHCP server –
-pokud je `eth0` nastavené na "získat IP automaticky" (DHCP), po startu
-~45 s marně čeká na DHCP, selže a rozhraní zůstane úplně vypnuté
-(„disconnected“), dokud ho někdo ručně neaktivuje. Proto:
-
-```bash
-sudo bash scripts/setup_eth0_static.sh 192.168.20.33/24
-```
-
-Skript založí čistý NetworkManager profil `eth0-static` s pevnou IP bez
-závislosti na DHCP (`ipv4.method: manual`) a případné starší/konkurující
-profily pro `eth0` vypne (`autoconnect no`), ať si nekonkurují o stejné
-rozhraní. Adresa/prefix jako parametr je volitelný (výchozí ve skriptu je
-`192.168.60.101/24`); na AGV má RPi adresu **`192.168.20.33/24`**.
-
-
-
-### Logovací služba `of-forward`
-
-```bash
-sudo bash scripts/setup_logging_service.sh            # výchozí cíl 192.168.20.255:12346
-```
-
-Služba se spouští po startu RPi a posílá syrové Micolink rámce senzoru jako broadcast
-(100 Hz). Data tak jde zaznamenat třeba síťovým TAPem, i když RPi není nikam jinam zapojené
-(broadcast nepotřebuje příjemce, `eth0` si drží IP i bez linky). Skript zároveň povolí účtu
-telnet menu tuto službu spouštět a zastavovat.
-
-UART smí mít otevřený jen jeden proces – před `sensor`, `forward` nebo `calib` je potřeba
-službu zastavit příkazem `logging stop` a po skončení zase spustit `logging start` (menu na to
-samo upozorní).
-
-Obdobně služba `otos-forward` (`sudo bash scripts/setup_otos_service.sh`) posílá po startu
-pakety SparkFun OTOS na `192.168.20.255:12347` (100 Hz, 56 B). Oba senzory pak jdou sledovat
-ve Wiresharku filtrem `udp.port in {12346 12347}`. Podrobnosti o OTOS jsou v `otos/README.md`.
-
-### Jednorázové zapnutí telnetu (na RPi)
-
-```bash
-sudo bash scripts/setup_telnet.sh
-```
-
-Skript:
-- nainstaluje telnet server (`inetutils-telnetd`) a zaregistruje ho jako
-  systemd socket (`telnet.socket` na portu 23) s aktivací při startu
-  systému – není potřeba nic ručně spouštět po každém rebootu,
-- vytvoří neprivilegovaný účet `mtfop` (bez použitelného hesla –
-  `passwd -l`, přihlásit se jím přímo přes ssh/su/konzoli nejde),
-- nakonfiguruje telnetd, aby místo obvyklého `/bin/login` spustil
-  `scripts/setup_telnet.sh`-generovaný root-drop wrapper
-  (`/usr/local/sbin/mtf-telnet-autologin`), který ihned (dřív, než se
-  cokoliv od klienta přečte) přepne na účet `mtfop` a spustí
-  `mtf_shell.py` – žádná autentizace, žádný `login:` prompt.
-
-### Připojení z PC
-
-```bash
-telnet <hostname-rpi>.local      # díky avahi/mDNS, např. telnet of.local
-# nebo přímo přes IP:
-telnet 192.168.20.33
-```
-
-Spojení se otevře rovnou do menu, bez výzvy k přihlášení:
-
-```
-MTF-01P - quick tool launcher. Type 'help' for help.
-mtf> logging stop
-logging stop: ok
-mtf> sensor 192.168.20.2:12345
-Calibrating at rest, initial height will be estimated from the sensor, hold the sensor still...
-...
-^C
-mtf> logging start
-logging start: ok
-mtf> exit
-```
-
-Přehled příkazů:
-
-| Příkaz | Ekvivalent | Poznámka |
-|---|---|---|
-| `sensor <ip:port> [výška_cm]` | `sensor_node.py --udp-target ... [--height ...]` | bez výšky auto-odhad ze senzoru (kap. 6) |
-| `forward [ip:port]` | `raw_forwarder.py [--udp-target ...]` | bez ip:port výchozí broadcast |
-| `listen <port>` | `example_listener.py --port ...` | |
-| `calib [výška_cm]` | `calibration_tool.py --serial /dev/ttyAMA0 [--height ...]` | potřebuje grafické okno (DISPLAY) |
-| `calib-remote <port>` | `calibration_tool.py --udp-raw ...` | |
-| `logging start\|stop\|status` | `systemctl … of-forward` | logovací služba; drží UART |
-| `help`, `?` | – | nápověda |
-| `exit`, `quit` | – | odhlásit |
-
-Běžící nástroj se ukončí Ctrl+C – vrátí se `mtf>` prompt a jde spustit
-další příkaz (`calib` potřebuje X displej, takže se přes telnet typicky
-nepoužije – vhodné spíš lokálně na RPi s připojeným monitorem).
-
-### Plný shell (mimo pevnou sadu příkazů menu)
-
-Bash přes telnet není k
-dispozici (nemá se přes koho autentizovat). Pro cokoliv mimo pevnou
-sadu příkazů (editace souborů, `git`, ruční ladění, instalace balíčků,
-...) nutno použít SSH pod účtem, pod kterým projekt běží:
-
-```bash
-ssh <username-rpi>@<hostname-rpi>.local
-cd /home/<username-rpi>/of_sensor/mtf-01p
-./mtfctl.sh sensor --udp-target 192.168.1.50:12345
-```
-
-SSH je heslem chráněné a šifrované (`openssh-server` je na RPi již
-nainstalován a aktivní).
-
-### Bezpečnostní poznámka
-
-Telnet menu nemá žádnou autentizaci ani šifrování. Kdokoliv, kdo se
-po síti dostane na port 23 tohoto RPi, může bez ověření spouštět
-`sensor`/`forward`/`listen`/`calib`/`logging` s libovolnými síťovými cíli (typicky
-přesměrovat data senzoru jinam, nebo si je nechat poslat sobě). Účet
-`mtfop`, pod kterým vše běží, nemá heslo a nemá být použit k ničemu
-jinému – přesto jde jen o spouštění pevně dané sady skriptů projektu, ne
-o obecný shell.
-
-Toto řešení je úmyslně takhle jednoduché a je určeno jen pro přímé,
-fyzicky důvěryhodné spojení RPi–PC (servisní/laboratorní účel) – nikdy
-ne pro nasazení ve sdílené síti nebo na internetu. Pokud RPi bude
-zároveň připojen k síti s dalšími zařízeními, je dobré zvážit alespoň omezení
-přístupu na port 23 firewallem (např. `ufw`) jen z adresy servisního PC.
-
-## 10. Známá omezení
-
-- Trajektorie nemá korekci natočení. Vx/Vy jsou integrovány přímo v
-  souřadnicích senzoru (osa X = dopředu, Y = do strany dle montáže).
-  Pokud se AGV při jízdě otáčí, vykreslená trajektorie neodpovídá
-  skutečné dráze v globálním souřadném systému – to vyžaduje fúzi s
-  headingem z IMU, která je mimo rozsah tohoto modulu.
-- Minimální funkční výška optického flow dle výrobce ~80 mm, dálkoměr
-  2 cm – 8 m.
-- ZUPT práh (`stationary_std_thresh`) je kompromis mezi citlivostí na
-  pomalý pohyb a stabilitou nuly v klidu – při změně povrchu/osvětlení
-  doporučeno přeověřit v `calibration_tool.py`.
-
-## 11. Řešení problémů
-
-| Příznak | Příčina | Řešení |
-|---|---|---|
-| Nástroj nic nezobrazuje, trvale „KALIBRACE 0 %“ | `dist_ok`/`flow_ok` nikdy `True` (např. špatně nastavený `dis_status_ok`/`flow_status_ok`) | Zkontrolovat syrové hodnoty v textovém panelu, viz kap. 7 |
-| Grafy Vx/Vy „poskakují“ i v klidu | Autoscale osy na hodnoty řádu 1e-16 (zaokrouhlovací šum EMA) | Již ošetřeno (`MIN_VEL_SPAN`/`MIN_HEIGHT_SPAN` v `calibration_tool.py`) |
-| `PermissionError` na `/dev/ttyAMA0` | uživatel není ve skupině `dialout` | `sudo usermod -aG dialout $USER` a nové přihlášení |
-| Po restartu se opět spustí kalibrace | běží se z jiného adresáře / jiná cesta `--calib-file` | Ověřit, že `calibration.json` existuje vedle skriptů, případně zadat `--calib-file` explicitně stejně v obou nástrojích |
-| `telnet: Unable to connect to remote host` | telnet služba na RPi neběží nebo neběžela od instalace | Ověřit `systemctl status telnet.socket` na RPi, případně znovu spustit `scripts/setup_telnet.sh` (viz kap. 9) |
-| Telnet se připojí, ale hned zase spadne / černá obrazovka bez `mtf>` | `ExecStart` v `telnet@.service` míří na neexistující binárku, nebo root-drop wrapper (`mtf-telnet-autologin`) selhal (např. účet `mtfop` neexistuje) | `systemctl cat telnet@.service` – ověřit, že cesta k `telnetd` (`which telnetd`) opravdu existuje; `sudo journalctl -u 'telnet@*' -n 50` na RPi (instance bez `-` na začátku `ExecStart` teď ukáže i chybu execu, ne jen tiché "Deactivated"), případně znovu spustit `scripts/setup_telnet.sh` (viz kap. 9) |
-| Po restartu RPi nejde `telnet <adresa>` navázat vůbec (adresa neodpovídá) | `eth0` čekalo na DHCP, které na přímém spojení RPi-PC není, a zůstalo "disconnected" | Nastavit trvalou statickou IP: `sudo bash scripts/setup_eth0_static.sh` (viz kap. 9) |
-| Přes SSH/`mtfctl.sh` `python3: command not found` / chybí knihovny | špatné PATH nebo se používá jiný Python než ten s nainstalovanými balíčky | Spouštět přes `./mtfctl.sh ...` z adresáře projektu, případně ověřit `python3 -c "import serial, numpy"` |
-
-## 12. Princip a volba senzoru
+## 9. Princip a volba senzoru
 
 Shrnutí prezentace ze složky `presentation/`.
 
@@ -392,130 +309,197 @@ a akcelerometr přemostí výpadky flow. Drift polohy pak určuje hlavně bias g
 
 Z testů na stole vyšel lépe **nízký senzor B s vlastní IMU**: vlastní osvětlení, ~12× menší vliv
 náklonu, žádný šum dálkoměru v řetězci a IMU přímo v modulu. Jeho rizikem je citlivost na změnu
-výšky (tuhá montáž, prahy) a nutnost kalibrovat měřítko na povrch. Měření na AGV (kap. 13)
+výšky (tuhá montáž, prahy) a nutnost kalibrovat měřítko na povrch. Měření na AGV (kap. 10)
 to potvrzují.
 
-## 13. Reálné testy na AGV
+## 10. Testy na AGV
 
-Data se nahrávala přes síťový TAP spolu s IMU, enkodéry kol a lidary a vyhodnotila se offline proti
-skutečné rychlosti středu AGV (mecanum). RMSE: vx podélně / vy příčně [mm/s], ω [mrad/s].
+### 10.1 Sestava a záznam
 
-### 13.1 Senzor A: MTF-01P + IMU
+![](./docs/agv_montaz_predek.jpg) ![](./docs/agv_montaz_detail.jpg)
 
-Jde o první orientační testy. Senzor byl na AGV jen provizorně přichycený na
-kartonu, 0,67 m před středem, 0,03 m vlevo a 0,38 m nad podlahou, bez přisvícení. Uchycení
-bylo hodně nedokonalé: výška senzoru (ToF) za jízdy kolísala o ±3 cm a senzor byl zbytečně vysoko.
+- **Vozidlo:** AGV s mecanum koly, betonová podlaha haly. Datum: 9. 12. 2026.
+- **Montáž:** deska na předním čele AGV pod ovládacím panelem, Raspberry Pi na desce, senzory na jejím
+  okraji míří k podlaze. Montáž je provizorní (bez tlumení).
+- **Poloha OTOS** vůči středu AGV určená z dat (otáčení na místě): 0,60 m před středem, v ose vozidla
+  (0,598 / −0,006 m), natočení os 0,75°.
+- **Záznam:** síťový TAP s hardwarovým časem – RPi (oba senzory, 100 Hz), enkodéry kol (PROFINET),
+  žádaná rychlost z PLC, IMU stanice a lidar, vše na jedné časové ose.
+- **Reference:** u OTOS **enkodéry kol**; u MTF-01P jen **žádaná rychlost z PLC** (enkodéry v jeho
+  jízdě nejsou), proto je přímé srovnání A × B v kap. 10.7 proti žádané rychlosti pro oba.
 
-![](./docs/agv_montaz.jpg)
+### 10.2 Jízdní scénář
 
-#### Jak to funguje
+Cyklický scénář, dvakrát opakovaný, AGV se fyzicky vrací na start (OTOS: 155 s, dráha 26,6 m):
 
-- **RPi** posílá po startu syrové rámce senzoru jako broadcast `192.168.20.255:12346`
-  (100 Hz, služba `of-forward`, kap. 9).
-- **Flow → rychlost:** v = flow · výška. Osy senzoru se
-  převedou do os AGV a každá osa má vlastní měřítko z jednorázové kalibrace.
-- **Fúze s IMU (Kalmanův filtr):**
-  - gyro odečte rychlost od otáčení podvozku, protože senzor je daleko od středu;
-  - akcelerometr drží průběh rychlosti mezi hrubými vzorky flow a dorovná zpoždění senzoru (~37 ms);
-  - když flow dlouhodobě nesouhlasí s IMU, filtr mu dočasně méně věří;
-  - v klidu se rychlost nuluje (ZUPT).
+1. otáčení na místě 0,46 rad/s,
+2. jízda 4 m vpřed / vzad, 0,5 m/s,
+3. jízda bokem 2,6 m, 0,53 m/s,
+4. otáčení opačným směrem, jízda bokem zpět a vzad do startu.
 
-#### Výsledky
+Fáze (vpřed / bokem / otáčení / stání) se určují automaticky z reference a v grafech jsou barevně
+podbarvené. Senzor A jel stejný scénář v samostatné jízdě.
 
-Dvě jízdy do 0,1 m/s:
+### 10.3 Metodika vyhodnocení
 
-| metoda | jízda 1 (reference: lidar) | jízda 2 (reference: enkodéry kol) | zpoždění |
+- **RMSE** – odmocnina střední kvadratické chyby proti referenci, z nevyhlazených 100Hz vzorků
+  (vx podélně, vy příčně v mm/s, ω v mrad/s), rychlost středu AGV.
+- **Medián |chyby|** – typická chyba bez vlivu výpadků; velký rozdíl RMSE × medián znamená, že chybu
+  tvoří hlavně výpadky.
+- **Relativní odchylka** – (|v_senzor| − |v_ref|) / |v_ref| pro vzorky s |v_ref| > 0,2 m/s:
+  průměr se znaménkem (systematická chyba měřítka), průměr absolutní hodnoty (MAE), medián a 95. percentil.
+- **Výpadek** – vzorek, kdy senzor při |v_ref| > 0,2 m/s ukazuje méně než ½ skutečné rychlosti.
+- **Kalibrace OTOS** – natočení os, měřítko x, y a ω, časový posun a poloha senzoru nafitované na
+  enkodéry **téhož záznamu**. Čísla „po kalibraci“ jsou proto optimistická horní mez, ne nezávislé
+  ověření; „bez kalibrace“ = jen osy a poloha senzoru.
+- **Dráha** – prostá integrace rychlosti bez jakékoli korekce, start v počátku.
+
+### 10.4 Senzor A: MTF-01P
+
+Celá jízda proti žádané rychlosti z PLC (rotace z gyra IMU stanice):
+
+![](./docs/mtf_jizda.png)
+
+Detail 36 s – při plné rychlosti rychlost opakovaně na desetiny sekundy spadne k nule:
+
+![](./docs/mtf_detail.png)
+
+| druh pohybu | RMSE vx | RMSE vy | medián \|chyby\| | RMSE / rychlost jízdy | výpadky |
+|---|---|---|---|---|---|
+| vpřed / vzad (0,5 m/s) | 110 mm/s | 23 mm/s | ≈ 27 mm/s (vx) | **22 %** | **15 %** vzorků |
+| bokem (0,53 m/s) | 36 mm/s | 241 mm/s | ≈ 62 mm/s (vy) | **46 %** | **45 %** vzorků |
+| otáčení na místě | 14 mm/s | 45 mm/s | – | – | – |
+| stání | 7 mm/s | 5 mm/s | – | – | – |
+
+![](./docs/mtf_draha.png)
+
+- Medián chyby je při jízdě vpřed ~5 % rychlosti, RMSE 22 % – **chybu tvoří výpadky, ne běžný šum**.
+- Výpadky se sčítají do dráhy: bokem senzor ujede jen 1,3–1,5 m místo ~3 m (≈ 50 %), jízdy vpřed jsou
+  kratší. Konec dráhy je 0,77 m od startu (žádaná rychlost 0,13 m, lidar 0,37 m).
+- Pomalá jízda, rozjezdy, doběhy a stání sedí; ω z gyra IMU stanice sleduje referenci.
+- Pravděpodobná příčina výpadků [odhad]: ztráta sledování textury – PMW3901 nemá vlastní osvětlení,
+  pod podvozkem je stín a při vyšší úhlové rychlosti obrazu (v/h) se obraz rozmaže; vibrace přidávají
+  kmitání výšky, které se navíc promítá přes ToF dálkoměr.
+
+### 10.5 Senzor B: SparkFun OTOS
+
+Celá jízda proti enkodérům kol a integrovaná dráha:
+
+![](./docs/otos_jizda.png)
+
+![](./docs/otos_detail.png)
+
+**Přenos a dostupnost:** 15 544 paketů, 100,0 Hz, žádný ztracený paket ani restart; varování sledování
+v 0,02 % vzorků, náklon ani chyba čipu nikdy → dostupnost **99,98 %**. Žádný výpadek (0 % vzorků pod ½
+rychlosti).
+
+**RMSE proti enkodérům** (celá jízda):
+
+| OTOS | vx [mm/s] | vy [mm/s] | ω [mrad/s] | zpoždění |
+|---|---|---|---|---|
+| bez kalibrace (měřítko 1) | 29 | 30 | 16 | ~15 ms |
+| **po kalibraci** | **17** | **21** | **17** | **~16–20 ms** |
+
+**Relativní odchylka rychlosti** (vzorky s |v| > 0,2 m/s):
+
+| | vzorků | průměrná odchylka (bias) | průměrná abs. odchylka (MAE) | medián | 95. percentil | v toleranci ±10 % |
+|---|---|---|---|---|---|---|
+| bez kalibrace, vše | 5 456 | −12,2 % | 12,7 % | 11,3 % | 25,4 % | 43 % |
+| **po kalibraci, vše** | 5 455 | **−2,8 %** | **7,1 %** | **5,6 %** | **18,0 %** | **74 %** |
+| po kalibraci, vpřed / vzad | 3 142 | −2,2 % | 5,4 % | 4,4 % | 13,5 % | 85 % |
+| po kalibraci, bokem | 2 159 | −3,7 % | 9,4 % | 8,4 % | 21,7 % | 58 % |
+| ω při otáčení (\|ω\| > 0,3 rad/s) | 2 337 | −0,9 % | 3,2 % | – | 8,4 % | – |
+
+Klouzavý průměr 0,5 s sníží MAE jen ze 7,1 na 6,4 % – chyba má velkou pomalou složku (kap. 10.6).
+
+**Měřítko:** bez kalibrace OTOS ukazuje o **9–11 % menší rychlost** (k = 1,116 v x, 1,097 v y),
+stejně v obou osách – typicky výška nad podlahou a povrch. SparkFun udává 3–5 %, měřítko je tedy nutné
+kalibrovat na konkrétní podlahu. ω z vnitřního gyra sedí (měřítko 0,983).
+
+**Dráha:** délka ujeté dráhy z OTOS po kalibraci 26,78 m proti 26,63 m z enkodérů (+0,6 %), bez kalibrace
+−7,7 %. Poloha integrovaná bez korekce natočení končí 1,04 m od startu (enkodéry 0,18 m – prokluz
+mecanum kol, lidar 0,04 m), tedy ~4 % dráhy; chyba roste skokově s každým cyklem, hlavně kolem otáčení
+na místě. Pro polohu by OTOS potřeboval korekci natočení (externí gyro / lidar).
+
+**Systematický posun při otáčení:** při otáčení na místě ukazuje OTOS příčnou rychlost ~−22 mm/s při
+0,46 rad/s v obou směrech otáčení (lidar ho nemá). Kalibrace ho odečítá jako člen b·|ω|, příčina zatím
+není známá.
+
+### 10.6 Vibrace a závislost na rychlosti
+
+![](./docs/otos_vibrace.png)
+
+| rychlost jízdy rovně [m/s] | stání | 0,05–0,15 | 0,15–0,30 | 0,30–0,45 | 0,45–0,55 |
+|---|---|---|---|---|---|
+| RMSE OTOS vx / vy [mm/s] | 4 / 3 | 9 / 9 | 14 / 19 | 23 / 38 | 31 / 29 |
+| relativně k rychlosti | – | ~9 % | ~7 % | ~8 % | ~6 % |
+| σ zrychlení IMU v OTOS [m/s²] | 0,07 | 0,18 | 0,37 | 0,68 | 0,94 |
+
+- Chyba roste s rychlostí spolu s vibracemi podvozku (13× víc). IMU stanice v souběžném záznamu: σ
+  zrychlení 0,3 → 3,6 m/s² mezi 0,1 a 0,5 m/s.
+- Mechanismus: válečky mecanum kol se odvalují s rázy a podvozek se rozkmitá. OTOS je jen 10–27 mm nad
+  podlahou, takže 1 mm změny výšky je ~10 % měřítka – kmitání výšky a náklonu se promítá přímo do rychlosti.
+- Ve spektru chyby je špička ~3,9 Hz nezávislá na rychlosti (spíš rezonance držáku nebo rámu [odhad])
+  a velká složka pod 1 Hz (pomalé změny výšky a měřítka), proto průměrování pomáhá málo.
+
+### 10.7 Srovnání A × B
+
+Oba senzory proti stejné referenci (žádaná rychlost z PLC), podle druhu pohybu:
+
+![](./docs/srovnani_ab.png)
+
+| | A: MTF-01P | B: OTOS | poměr A/B |
 |---|---|---|---|
-| flow, průměr 250 ms | 15 / 61 / 89 | 22 / 34 / 45 | ~170 ms |
-| flow + gyro | 15 / 13 / 15 | 23 / 15 / 6 | ~100–150 ms |
-| **flow + IMU (Kalmanův filtr)** | **10 / 9 / 14** | **17 / 6 / 5** | **~5–15 ms** |
+| vpřed / vzad – RMSE vx | 110 mm/s (22 % rychlosti) | **37 mm/s (7 %)** | 3,0× |
+| bokem – RMSE vy | 241 mm/s (46 %) | **45 mm/s (9 %)** | 5,4× |
+| otáčení – RMSE vy | 45 mm/s | 31 mm/s | 1,5× |
+| stání – RMSE vx / vy | 7 / 5 mm/s | 4 / 4 mm/s | – |
+| výpadky při \|v\| > 0,2 m/s | 15 % vpřed, 45 % bokem | **0 %** | – |
+| konec dráhy od startu | 0,77 m (ale bokem ujede jen ~50 %) | 1,04 m (délka dráhy +0,6 %) | – |
 
-Jízda 1:
+Čísla OTOS jsou tu vyšší než proti enkodérům (kap. 10.5), protože žádaná rychlost nezahrnuje zpoždění
+a dynamiku pohonů. OTOS má **3–5× menší chybu a žádné výpadky** – potvrzuje závěr z principu (kap. 9):
+nízký senzor s vlastním osvětlením a IMU je robustnější.
 
-![](./docs/agv_zaznam2_prubeh.png)
+### 10.8 Závěry a další kroky
 
-Jízda 2:
+1. **OTOS dává na AGV použitelnou rychlost:** po kalibraci 17 / 21 mm/s proti enkodérům, průměrná
+   odchylka 7 % (medián 5,6 %), 74 % vzorků v ±10 %, zpoždění ~16–20 ms, bez jediného výpadku.
+2. **MTF-01P při plné rychlosti ztrácí sledování** (15 % vzorků vpřed, 45 % bokem) – pro AGV v této podobě nevhodný.
+3. **Rezervy OTOS jsou známé a řešitelné:** vibrace mecanum kol, kalibrace měřítka na povrch (9–11 %),
+   systematický posun při otáčení na místě.
 
-![](./docs/agv_zaznam3_prubeh.png)
+Další kroky:
+- tužší nebo tlumené uložení senzoru (např. pružné vedení s kolečkem po podlaze, které drží výšku);
+- kalibrace měřítka OTOS na cílové podlahy, případně v pásmech rychlosti, a **ověření kalibrace na jiném
+  záznamu** (zatím fit a vyhodnocení na téže jízdě);
+- vyjasnit příčný posun při otáčení na místě;
+- externí gyro / fúze pro natočení, aby se dala počítat i poloha;
+- test na diferenciálním podvozku s plnými koly (menší vibrace);
+- společný záznam A i B s enkodéry ve stejné jízdě.
 
-Místy velká chyba ve vx (např. 24–29 s a 60–69 s) vznikla tam, kde AGV zajelo do míst se špatným
-osvětlením. Senzor je na osvětlení citlivý: při slabém světle přestává spolehlivě sledovat strukturu
-podlahy.
+## 11. Známá omezení
 
-![](./docs/agv_zaznam3_rmse.png)
+- **MTF-01P:** trajektorie v `estimator.py` nemá korekci natočení (Vx/Vy se integrují v souřadnicích
+  senzoru); minimální výška optického flow ~80 mm, dálkoměr 2 cm – 8 m; ZUPT práh je kompromis mezi
+  citlivostí na pomalý pohyb a stabilitou nuly – při změně povrchu nebo osvětlení přeověřit.
+- **OTOS:** výška je pevná (10–27 mm) – změna výšky o 1 mm mění měřítko o ~10 %, citlivost na prahy,
+  opotřebení kol a vibrace; max. 2,5 m/s; σ v paketu jsou statistiky vnitřního filtru, ne ověřená chyba;
+  poloha a rychlost jsou v rámci senzoru při posledním resetu.
 
-#### Mezery
+## 12. Řešení problémů
 
-- **Hrubé rozlišení:** senzor posílá celé pixely za snímek (~8 cm/s ve výšce 0,39 m) a velká část
-  pixelů je nulová. Rychlost dává až průměrování nebo fúze s IMU.
-- **Pod ~20 mm/s** rychlost silně podhodnocuje.
-- **Citlivost na osvětlení:** ve špatně osvětlených místech měří flow jen ~50 % rychlosti. IMU to
-  jen zmírní a ukazatel kvality flow to nedetekuje.
-
-### 13.2 Senzor B: SparkFun OTOS
-
-Záznam z 9. 12. 2026: 155 s, dráha 26,6 m, jízdy podélně i příčně do 0,53 m/s a otáčení na místě
-0,46 rad/s. OTOS pevně pod AGV, 0,60 m před středem (rameno nafitované z otáčení: 0,598 / −0,006 m,
-natočení 0,75°). **Bez externí IMU**, jen fúze uvnitř modulu. Reference: enkodéry kol.
-
-Přenos byl bez chyb: 100,0 Hz, žádné mezery ani restarty, varování sledování v 0,02 % vzorků,
-náklon nikdy.
-
-**Kalibrace na enkodéry** (jednorázová, `otos/calib.json` ve vyhodnocení):
-- měřítko x 1,116, y 1,097, ω 0,983: **OTOS na této podlaze podhodnocuje rychlost o ~10 %**
-  (výrobce udává 3–5 %), měřítko je tedy nutné kalibrovat na konkrétní povrch;
-- při otáčení na místě ukazuje OTOS příčnou rychlost ~−22 mm/s při 0,46 rad/s (oba směry otáčení),
-  ve vyhodnocení se odečítá jako empirický člen b · |ω|; příčina zatím neznámá.
-
-| OTOS | vx | vy | ω | zpoždění výstupu |
-|---|---|---|---|---|
-| montáž bez kalibrace | 29 | 30 | 16 | ~15 ms |
-| **po kalibraci měřítka** | **17** | **21** | **17** | **~20 ms** |
-
-Chyba podle rychlosti AGV (po kalibraci):
-
-| rychlost [m/s] | 0,01–0,15 | 0,15–0,30 | 0,30–0,45 | nad 0,45 |
-|---|---|---|---|---|
-| vx / vy / ω | **9 / 9 / 6** | 14 / 19 / 12 | 23 / 40 / 21 | 31 / 29 / 28 |
-
-![](./docs/agv_otos_prubeh.png)
-
-![](./docs/agv_otos_rmse.png)
-
-- Šum roste s rychlostí, hlavně s vibracemi mecanum kol (průměr sleduje enkodéry dobře, viz průběh).
-- Poloha integrovaná jen z rychlosti OTOS (bez jakékoli korekce) skončila po 26,6 m dráhy 0,87 m
-  od polohy z enkodérů, tj. ~3 % dráhy.
-
-### 13.3 Srovnání A × B
-
-Při rychlosti do 0,15 m/s (nejbližší podmínky obou testů):
-
-| | vx | vy | ω | zpoždění |
-|---|---|---|---|---|
-| A: flow samotný (jízda 2) | 22 | 34 | 45 | ~170 ms |
-| A: flow + IMU (Kalmanův filtr, jízda 2) | 17 | 6 | 5 | ~5–15 ms |
-| **B: OTOS samotný, po kalibraci** | **9** | **9** | **6** | **~20 ms** |
-
-OTOS bez jakékoli externí IMU a vlastní fúze dosahuje stejné úrovně jako MTF-01P s Kalmanovým filtrem
-a IMU a navíc funguje až do 0,53 m/s. Pozor: testy byly v jiné dny, na jiných místech a A měl
-provizorní montáž, srovnání je proto orientační. Společný záznam obou senzorů zároveň je další krok.
-
-### Co dál
-
-1. **Společný záznam A a B** na stejné jízdě, včetně vyšších rychlostí a přejezdu prahu (citlivost B na výšku).
-2. **A: pevná a nižší montáž + přisvícení podlahy.** Rozlišení je úměrné výšce: např. v 0,10 m by
-   byl krok ~2 cm/s místo ~8 cm/s (minimum senzoru je 8 cm nad podlahou).
-3. **B: kalibrace měřítka na cílové podlahy** a vyjasnit příčný posun při otáčení na místě.
-4. Fúzi s IMU přenést do zařízení místo EMA v `estimator.py` (A), u B ověřit, zda externí gyro
-   ještě sníží chybu ω a drift polohy.
-
-### Posouzení
-
-- **A (MTF-01P):** na provizorní montáž bez přisvícení velmi dobré výsledky, ale jen s externí IMU
-  a Kalmanovým filtrem; slabiny jsou rozlišení (výška) a citlivost na osvětlení.
-- **B (OTOS):** potvrzuje závěr z prezentace: nízký senzor s vlastním osvětlením a IMU je
-  robustnější, při nízké rychlosti dává bez externí fúze ~9 mm/s a funguje bez výpadků do 0,53 m/s.
-  Vyžaduje kalibraci měřítka (~10 %) a šum roste s vibracemi.
-
-Optický flow jako odometrie AGV nezávislá na kolech vypadá slibně; dál se vyplatí rozvíjet hlavně
-variantu B, případně doplněnou o externí gyro.
+| Příznak | Příčina | Řešení |
+|---|---|---|
+| Ve Wiresharku nechodí žádné pakety | služby neběží, nebo `eth0` nemá IP | `systemctl status of-forward otos-forward`; `ip -br addr show eth0` (statická IP, kap. 5) |
+| Chodí jen port 12347 (OTOS), 12346 ne | MTF-01P neposílá data na UART | zapojení TX/RX (kap. 2), `ls -l /dev/serial0` → `ttyAMA0`; služba sama data nevytváří |
+| `/dev/ttyAMA0` neexistuje (RPi 4) | UART vypnutý nebo obsazený Bluetoothem | `enable_uart=1` a `dtoverlay=disable-bt` v `/boot/firmware/config.txt`, vypnout sériovou konzoli, reboot |
+| `i2cdetect -y 1` neukáže `17` | I2C vypnuté nebo špatné zapojení OTOS | `raspi-config nonint do_i2c 0`, piny 1/3/5/6 |
+| OTOS hlásí náklon (status bit 0) | IMU se nekalibrovala v klidu | zastavit AGV, v `otos_view.py` tlačítko Kalibrace IMU |
+| OTOS jen ~90 Hz | I2C na 100 kHz | `dtparam=i2c_arm_baudrate=400000`, reboot |
+| `PermissionError` na `/dev/ttyAMA0` / port je obsazený | uživatel není v `dialout`, nebo UART drží `of-forward` | `sudo usermod -aG dialout $USER`; `sudo systemctl stop of-forward` |
+| Nástroj MTF-01P trvale „KALIBRACE 0 %“ | `dist_ok`/`flow_ok` nikdy `True` | zkontrolovat syrové hodnoty v textovém panelu (kap. 7) |
+| Po restartu se opět spustí kalibrace MTF-01P | jiný adresář / jiná cesta `--calib-file` | `calibration.json` musí být vedle skriptů, případně `--calib-file` stejně v obou nástrojích |
+| `ModuleNotFoundError: numpy` u `sensor_node.py` | na Lite systému chybí balíčky | `sudo apt install python3-numpy python3-matplotlib` |
+| Telnet: `Unable to connect` | telnet není nainstalovaný (výchozí stav) | použít SSH, nebo `sudo bash scripts/setup_telnet.sh` (kap. 5) |
+| Telnet se připojí a hned spadne | wrapper `mtf-telnet-autologin` selhal (např. chybí účet `mtfop`) | `sudo journalctl -u 'telnet@*' -n 50`, znovu `scripts/setup_telnet.sh` |

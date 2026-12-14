@@ -1,5 +1,5 @@
 <section id="verdikt">
-<p class="eyebrow">Srovnání A × B</p>
+<p class="eyebrow">Srovnání A × B · potvrzeno na AGV</p>
 <h2>Lépe vychází nízký senzor s IMU</h2>
 <div class="row" style="gap:48px;align-items:flex-start">
 <div style="width:1080px;display:grid;grid-template-columns:1fr 1fr;gap:28px">
@@ -23,17 +23,17 @@
 <div class="rise" style="--i:5;width:536px;background:#FBE0DB;border-radius:20px;padding:36px;box-sizing:border-box">
 <h3>Rizika B</h3>
 <p class="body" style="color:#231C1A;margin-top:8px">— δh = 1 mm ⇒ 10 % měřítka: tuhá montáž, vůle na prahy</p>
-<p class="body" style="color:#231C1A;margin-top:16px">— v_max 2,5 m/s; rychlost AGV [ověřit]</p>
-<p class="body" style="color:#231C1A;margin-top:16px">— k kalibrovat pro každý povrch (udáno 3–5 %)</p>
-<p class="body" style="color:#231C1A;margin-top:16px">— σ z modulu nejsou ověřená chyba</p>
+<p class="body" style="color:#231C1A;margin-top:16px">— vibrace mecanum kol: 4 → 30 mm/s s rychlostí</p>
+<p class="body" style="color:#231C1A;margin-top:16px">— k kalibrovat pro každý povrch (na AGV 9–11 %)</p>
+<p class="body" style="color:#231C1A;margin-top:16px">— posun při otáčení na místě, příčina neznámá</p>
 </div>
 </div>
-<div class="foot"><p>Závěr z testů na stole; kvantifikuje měření proti enkodérům</p><p class="pg"></p></div>
+<div class="foot"><p>Na AGV: B 3–5× menší chyba než A a žádné výpadky (A 15–45 % při plné rychlosti)</p><p class="pg"></p></div>
 <aside>Proč z testů vychází lépe nízký senzor B s IMU. Všechny čtyři důvody plynou z předchozích slidů:
 1) Vlastní osvětlení: laser třídy 1 dává dostatečný a stabilní signál bez ohledu na okolní světlo. Pod podvozkem je stín a osvětlení haly se mění; A s PMW3901 vlastní světlo nemá a kvalita s osvětlením kolísá.
 2) Náklon: chyba h·ω⊥ je u B 12× menší (0,17 vs. 2,1 mm/s při 1 °/s) – kompenzace náklonu je u B prakticky zbytečná.
 3) Bez ToF v řetězci: měřítko je jedna kalibrační konstanta. U A se šum dálkoměru (±1 cm, ~8 %) násobí do rychlosti a musíme ho řešit zámkem výšky, který má vlastní zpoždění a prahy.
 4) IMU v modulu: flow a gyro jsou v jednom pouzdře, synchronní, kompenzace rotace a heading interně; dostáváme rovnou polohu, rychlost a zrychlení.
-Rizika B (vpravo): opačná strana malé výšky – 1 mm změny výšky = 10 % měřítka, tedy citlivost na tuhost montáže, opotřebení kol a prahy (a riziko kontaktu s překážkou). Max. 2,5 m/s. Kalibrace k pro každý povrch (udávaných 3–5 % je před kalibrací). σ z modulu nejsou ověřená chyba.
-Závěr je zatím z testů na stole – kvantifikuje ho měření na AGV proti enkodérům.</aside>
+Rizika B (vpravo): opačná strana malé výšky – 1 mm změny výšky = 10 % měřítka, tedy citlivost na tuhost montáže, opotřebení kol a prahy (a riziko kontaktu s překážkou). Na AGV se to projevilo vibracemi mecanum kol: chyba roste ze 4 mm/s ve stání na ~30 mm/s při 0,5 m/s. Měřítko bylo na naší podlaze o 9–11 % mimo (SparkFun udává 3–5 % před kalibrací), takže kalibrace k na povrch je nutná. Při otáčení na místě má OTOS systematický posun vy ~22 mm/s bez ohledu na směr – příčinu zatím neznáme. Max. 2,5 m/s je pro AGV (0,5 m/s) s rezervou; σ z modulu nejsou ověřená chyba.
+Měření na AGV závěr z testů na stole potvrdilo: proti stejné referenci má B 3–5× menší chybu než A (vpřed 37 vs. 110 mm/s, bokem 45 vs. 241 mm/s) a žádné výpadky, zatímco A při plné rychlosti ztrácí sledování v 15 % (vpřed) a 45 % (bokem) vzorků.</aside>
 </section>

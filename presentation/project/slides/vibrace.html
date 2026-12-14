@@ -1,0 +1,27 @@
+<section id="vibrace">
+<p class="eyebrow">Šum · mecanum kola</p>
+<h2>Chyba roste s rychlostí spolu s vibracemi</h2>
+<div class="card fade" style="--i:0;padding:12px;width:986px;align-self:center">
+<img src="../../../docs/otos_vibrace.png" alt="Sloupcové grafy podle rychlosti jízdy rovně: RMS chyba OTOS vx a vy roste ze 4 mm/s ve stání na zhruba 30 mm/s při 0,5 m/s; směrodatná odchylka zrychlení z IMU v OTOS roste z 0,07 na 0,94 m/s²" style="width:960px;height:425px;object-fit:contain;border-radius:10px">
+</div>
+<div class="row" style="margin-top:32px">
+<div class="card rise" style="--i:1;width:533px;padding:24px 32px">
+<p class="num">1 · SOUBĚH</p>
+<p class="body">Chyba 4 → 30 mm/s, vibrace 13× víc. IMU skeneru ve stejné jízdě: 0,3 → 3,6 m/s².</p>
+</div>
+<div class="card rise" style="--i:2;width:533px;padding:24px 32px">
+<p class="num">2 · PŘÍČINA</p>
+<p class="body">Válečky mecanum kol rozkmitají podvozek; senzor 10–27 mm nad zemí cítí každou změnu výšky.</p>
+</div>
+<div class="card rise" style="--i:3;width:533px;padding:24px 32px">
+<p class="num">3 · CO S TÍM</p>
+<p class="body">Tlumené uložení, fúze s IMU, kalibrace k v pásmech rychlosti.</p>
+</div>
+</div>
+<div class="foot"><p>Jízda rovně (|ω| &lt; 0,05 rad/s), 100Hz vzorky · Vejprnice 9. 12. 2026</p><p class="pg"></p></div>
+<aside>Velkou část šumu nedělá samotný optický senzor, ale vibrace podvozku na mecanum kolech.
+Vlevo: RMS chyba OTOS proti enkodérům podle rychlosti při jízdě rovně. Ve stání 4 mm/s, při 0,1 m/s ~10 mm/s, při 0,5 m/s ~30 mm/s. Vpravo směrodatná odchylka zrychlení z IMU uvnitř OTOS ve stejných pásmech: 0,07 → 0,94 m/s², tedy 13×. Obě veličiny rostou spolu.
+Potvrzuje to i IMU na skeneru v souběžném záznamu (Vejprnice 10:30): σ zrychlení 0,3 m/s² při 0,1 m/s, 3,6 m/s² při 0,5 m/s. Předchozí měření (listopad) jezdilo jen do 0,11 m/s, proto se tam vibrace neprojevily.
+Mechanismus: válečky mecanum kol se odvalují s rázy, podvozek se rozkmitá a houpe. OTOS je jen 10–27 mm nad podlahou, takže 1 mm změny výšky je 10 % měřítka – kmitání výšky a náklonu se přímo promítá do rychlosti. Ve spektru chyby je špička ~3,9 Hz, která se s rychlostí nemění (spíš rezonance držáku / rámu než frekvence válečků) [ODHAD], a velká složka pod 1 Hz (pomalé změny výšky a měřítka). Průměrování přes 0,5 s proto chybu sníží jen o ~20 %.
+Co s tím: tužší nebo tlumené uložení senzoru (pružné vedení s kolečkem po podlaze, které drží výšku), fúze s IMU, kalibrace měřítka v pásmech rychlosti. Na diferenciálním podvozku s plnými koly bude šum výrazně menší – ověřit.</aside>
+</section>

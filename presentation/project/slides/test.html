@@ -1,30 +1,32 @@
 <section id="test">
 <p class="eyebrow">První test na stole · senzor A</p>
 <h2>Kalibrační nástroj v živém provozu</h2>
-<div class="row" style="gap:56px;align-items:flex-start">
-<div class="card fade" style="--i:0;padding:16px;width:1032px">
-<img src="../../../docs/4.png" alt="Kalibrační nástroj MTF-01P: grafy rychlosti Vx a Vy, výšky a kvality flow v čase a trajektorie v souřadnicích senzoru" style="width:1000px;height:576px;object-fit:contain;border-radius:12px">
+<div class="row" style="gap:48px;align-items:flex-start">
+<div class="card fade" style="--i:0;padding:16px;width:932px">
+<img src="../../../docs/4.png" alt="Kalibrační nástroj MTF-01P: grafy rychlosti Vx a Vy, výšky a kvality flow v čase a trajektorie v souřadnicích senzoru" style="width:900px;height:518px;object-fit:contain;border-radius:12px">
 </div>
-<div style="width:576px;display:flex;flex-direction:column;gap:40px">
+<div style="width:684px;display:flex;flex-direction:column;gap:28px">
 <div class="rise" style="--i:1">
-<h3>Rychlost</h3>
-<p class="muted">Po každém pohybu spadne přesně na nulu — detekce klidu (ZUPT).</p>
+<p class="lab">AUTOKALIBRACE PO STARTU</p>
+<p class="muted">3 s v klidu (300 vzorků): nulový bod toku = průměr, referenční výška = průměr ToF. Uloží se do calibration.json.</p>
 </div>
 <div class="rise" style="--i:2">
-<h3>Výška</h3>
-<p class="muted">Surový ToF šumí o ±1 cm; pro výpočet se použije „zamčená“ výška ≈ 11,8 cm.</p>
+<p class="lab">NASTAVUJE SE ZA BĚHU</p>
+<table style="font-size:24px">
+<tr class="head"><th style="width:64%">Parametr</th><th style="width:36%">Výchozí</th></tr>
+<tr class="band"><td>práh kvality q_min</td><td>30 z 255</td></tr>
+<tr><td>EMA α rychlosti</td><td>0,35</td></tr>
+<tr class="band"><td>Hampel k (odlehlé)</td><td>5 · MAD</td></tr>
+<tr><td>práh klidu (ZUPT)</td><td>2,5 cm/s</td></tr>
+<tr class="band"><td>zámek výšky</td><td>2 cm / 0,3 s</td></tr>
+</table>
 </div>
-<div class="rise" style="--i:3">
-<h3>Kvalita</h3>
-<p class="muted">Kolem 100 z 255, bezpečně nad prahem 30 — vzorky jsou platné.</p>
 </div>
 </div>
-</div>
-<div class="foot"><p>Ruční posuny senzorem v osách X a Y, cm/s</p><p class="pg"></p></div>
-<aside>První data – senzor A na stole, kalibrační nástroj (calibration_tool.py) v živém provozu, ruční posuny v osách X a Y.
-Horní graf: Vx (červeně) a Vy (zeleně) v cm/s. Po každém pohybu rychlost spadne přesně na nulu – to je ZUPT (detekce klidu): v klidu rychlost přiškrtí na 0 a zabrání driftu integrované dráhy.
-Prostřední graf: výška. Tečkovaně surový ToF, světle modře vyhlazená výška, tmavě modře zamčená výška použitá pro výpočet rychlosti (≈ 11,8 cm). Surový ToF šumí asi ±1 cm; zámek ji drží stabilní a přepne až při potvrzené změně – vidíme skoky zámku, když jsem senzor zvedl.
-Dolní graf: flow_quality kolem 100 z 255, čárkovaně práh 30 – vzorky jsou platné.
-Vpravo trajektorie integrací rychlosti v souřadnicích senzoru (dead-reckoning). Je bez korekce natočení, proto se na AGV neobejdeme bez IMU.
-Pod grafy slidery pro ladění filtru za běhu – práh kvality, EMA, Hampel k, práh klidu, zámek výšky.</aside>
+<div class="foot"><p>Ruční posuny senzorem v osách X a Y · calibration_tool.py</p><p class="pg"></p></div>
+<aside>Kalibrační nástroj (calibration_tool.py) pro senzor A, tady na stole při ručních posunech v osách X a Y.
+Autokalibrace: po spuštění nástroj sbírá 300 vzorků (~3 s při 100 Hz), během nichž musí senzor stát. Z nich spočítá nulový bod toku v obou osách (bias x, y – průměr surového toku v klidu) a referenční výšku jako průměr ToF dálkoměru. Pokud zadáme skutečnou výšku parametrem --height, uloží se místo toho offset dálkoměru (dist_offset). Výsledek se uloží do calibration.json, příští start ho načte a nekalibruje znovu. Tlačítko Recalibrate měření zopakuje.
+Za běhu se slidery nastavuje: práh kvality flow (vzorky pod 30 z 255 se zahodí), EMA α pro rychlost (0,35 ≈ časová konstanta 23 ms), Hampel k (kolik robustních odchylek je odlehlá hodnota), práh klidu pro ZUPT (2,5 cm/s), práh a čas potvrzení zámku výšky (2 cm, 0,3 s) a vyhlazení výšky pro zobrazení. Hodnoty pak přejdou do Config v estimator.py.
+Na grafu: Vx a Vy po každém pohybu spadnou přesně na nulu (ZUPT). Výška – tečkovaně surový ToF (šumí ±1 cm), tmavě modře zamčená výška ≈ 11,8 cm použitá pro rychlost. Kvalita flow kolem 100 z 255, bezpečně nad prahem. Vpravo trajektorie integrací rychlosti bez korekce natočení – proto na AGV potřebujeme IMU.
+Na AGV se k tomu přidává kalibrace měřítka a natočení proti referenci (lidar / enkodéry) – viz rozpočet chyb a výsledky.</aside>
 </section>

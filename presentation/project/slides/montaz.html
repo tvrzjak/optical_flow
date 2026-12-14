@@ -1,0 +1,29 @@
+<section id="montaz">
+<p class="eyebrow">Testovací sestava · montáž na AGV</p>
+<h2>Držák senzorů na předku vozidla</h2>
+<div class="row" style="gap:32px;align-items:flex-start">
+<div class="card fade" style="--i:0;padding:10px;width:462px">
+<img src="../../../docs/agv_montaz_predek.jpg" alt="Předek AGV Leuze s ovládacím panelem; pod panelem černý držák s Raspberry Pi 5 a kabely k senzorům nad podlahou" style="width:442px;height:589px;object-fit:cover;border-radius:8px">
+</div>
+<div class="card fade" style="--i:1;padding:10px;width:462px">
+<img src="../../../docs/agv_montaz_detail.jpg" alt="Detail držáku na čele AGV: Raspberry Pi 5 na černé desce, na jejím okraji připojené desky senzorů" style="width:442px;height:589px;object-fit:cover;border-radius:8px">
+</div>
+<div style="width:676px;display:flex;flex-direction:column;gap:36px">
+<div class="rise" style="--i:2">
+<p class="lab">DRŽÁK</p>
+<p class="muted">Deska na předním čele AGV pod ovládacím panelem, senzory na jejím okraji míří k podlaze.</p>
+</div>
+<div class="rise" style="--i:3">
+<p class="lab">RASPBERRY PI 4</p>
+<p class="muted">Čte MTF-01P (UART) a OTOS (I2C) 100 Hz a posílá data po UDP do sítě, kde je zachytí TAP spolu se skenery a enkodéry.</p>
+</div>
+<div class="rise" style="--i:4">
+<p class="lab">POLOHA</p>
+<p class="muted">OTOS 0,60 m před středem AGV, v ose vozidla – určeno kalibrací z otáčení na místě.</p>
+</div>
+</div>
+</div>
+<div class="foot"><p>AGV Leuze s mecanum koly · Vejprnice, prosinec 2026</p><p class="pg"></p></div>
+<aside>Skutečná montáž na AGV. Senzory jsou na jednoduchém držáku na předním čele vozidla, pod ovládacím panelem. Raspberry Pi 5 na držáku čte oba optické senzory – MTF-01P přes UART a SparkFun OTOS přes I2C, obojí 100 Hz – a posílá data jako UDP broadcast do laboratorní sítě. Síťový TAP je zaznamená se stejným hardwarovým časem jako oba skenery RSL200, IMU stanici a enkodéry kol.
+Polohu OTOS vůči středu AGV jsme nakonec určili z dat: z otáčení na místě vychází 0,60 m před středem a prakticky v ose (původní odhad 0,64 m). Montáž je zatím provizorní – pro další měření je potřeba tužší, případně tlumené uložení kvůli vibracím mecanum kol.</aside>
+</section>
