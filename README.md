@@ -416,6 +416,8 @@ Klouzavý průměr 0,5 s sníží MAE jen ze 7,1 na 6,4 % – chyba má velkou p
 stejně v obou osách – typicky výška nad podlahou a povrch. SparkFun udává 3–5 %, měřítko je tedy nutné
 kalibrovat na konkrétní podlahu. ω z vnitřního gyra sedí (měřítko 0,983).
 
+![](./docs/otos_draha.png)
+
 **Dráha:** délka ujeté dráhy z OTOS po kalibraci 26,78 m proti 26,63 m z enkodérů (+0,6 %), bez kalibrace
 −7,7 %. Poloha integrovaná bez korekce natočení končí 1,04 m od startu (enkodéry 0,18 m – prokluz
 mecanum kol, lidar 0,04 m), tedy ~4 % dráhy; chyba roste skokově s každým cyklem, hlavně kolem otáčení
